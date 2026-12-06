@@ -16,5 +16,5 @@
     <string name="logout">退出登录</string>
     <string name="week_fmt">第 %1$d 周</string>
     <string name="settings">设置</string>
-    <string name="widget_desc">下一节课与上课倒计时</string>
+    <string name="widget_desc">下一节课与今日课程</string>
 </resources>
