@@ -42,7 +42,7 @@
         android:maxLines="1"
         android:text="—"
         android:textColor="@color/text"
-        android:textSize="18sp"
+        android:textSize="19sp"
         android:textStyle="bold" />
 
     <TextView
@@ -67,31 +67,10 @@
         android:textColor="@color/text_dim"
         android:textSize="11sp" />
 
-    <LinearLayout
-        android:id="@+id/countdownRow"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tvWidgetCountdown"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:text="还有 0 分"
-            android:textColor="@color/accent"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="6dp"
         android:background="@color/card_stroke"
         android:contentDescription="@null" />
 
@@ -99,97 +78,137 @@
         android:id="@+id/tvTodayHead"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="2dp"
         android:text="今日课程"
         android:textColor="@color/text_faint"
         android:textSize="10sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/tvCourse1"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:text=""
-        android:textColor="@color/text_dim"
-        android:textSize="10sp" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tvCourse2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:text=""
-        android:textColor="@color/text_dim"
-        android:textSize="10sp" />
+        <TextView
+            android:id="@+id/tvCourse1"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
 
-    <TextView
-        android:id="@+id/tvCourse3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:text=""
-        android:textColor="@color/text_dim"
-        android:textSize="10sp" />
+        <TextView
+            android:id="@+id/tvCourse2"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
 
-    <TextView
-        android:id="@+id/tvCourse4"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:text=""
-        android:textColor="@color/text_dim"
-        android:textSize="10sp" />
+        <TextView
+            android:id="@+id/tvCourse3"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
 
-    <TextView
-        android:id="@+id/tvCourse5"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:text=""
-        android:textColor="@color/text_dim"
-        android:textSize="10sp" />
+        <TextView
+            android:id="@+id/tvCourse4"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
 
-    <TextView
-        android:id="@+id/tvCourse6"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:text=""
-        android:textColor="@color/text_dim"
-        android:textSize="10sp" />
+        <TextView
+            android:id="@+id/tvCourse5"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
 
-    <TextView
-        android:id="@+id/tvCourse7"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:text=""
-        android:textColor="@color/text_dim"
-        android:textSize="10sp" />
+        <TextView
+            android:id="@+id/tvCourse6"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
 
-    <TextView
-        android:id="@+id/tvCourse8"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:text=""
-        android:textColor="@color/text_dim"
-        android:textSize="10sp" />
+        <TextView
+            android:id="@+id/tvCourse7"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvCourse8"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvCourse9"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvCourse10"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="11sp" />
+    </LinearLayout>
 </LinearLayout>
