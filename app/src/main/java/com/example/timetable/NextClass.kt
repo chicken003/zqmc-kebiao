@@ -85,7 +85,7 @@ object NextClass {
             }
     }
 
-    /** 把剩余毫秒压成“X 小时 Y 分”，秒数交给小组件里的秒计数器 */
+    /** 把剩余毫秒压成“X 小时 Y 分”，小组件按分钟展示 */
     fun wordsPrefix(ms: Long, ongoing: Boolean): String {
         val total = (ms / 1000).coerceAtLeast(0)
         val days = total / 86400
@@ -99,8 +99,6 @@ object NextClass {
             append(" $minutes 分")
         }
     }
-
-    fun secondsOf(ms: Long): Int = ((ms / 1000) % 60).coerceIn(0, 59).toInt()
 
     private fun weekFor(meta: Meta, date: Date): Int {
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
