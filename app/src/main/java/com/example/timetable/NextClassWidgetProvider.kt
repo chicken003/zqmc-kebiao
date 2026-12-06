@@ -9,16 +9,16 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 
 /**
  * 桌面小组件：
- * - 可缩放，按 2×2 / 2×3 / 2×4 / 4×4 自动切换显示行数；
- * - 上半部分：最近的一节课，字号最大；
- * - 下半部分：今天课程的小字列表（2×2 不显示列表）；
- * - 倒计时显示“X 小时 Y 分”，每分钟校正一次，不逐秒唤醒 App；
+ * - 可缩放，按 2×2 / 2×3 / 2×4 / 4×4 自动切换行数；行高按权重平分剩余空间，不留大片空白；
+ * - 上半部分：最近的一节课（大字），只显示课程、时间、教室教师，不显示倒计时；
+ * - 下半部分：课程列表。有课时显示今天，今天没课（假日 / 调休）自动显示明天；
  * - 只使用桌面支持的静态控件，不依赖列表/翻页等集合控件，避免部分桌面加载失败；
  * - 读取失败/没有缓存时，小组件内会直接显示异常原因，不再是一块空白。
  */
@@ -69,6 +69,11 @@ class NextClassWidgetProvider : AppWidgetProvider() {
         private const val ACTION_REFRESH = "com.example.timetable.widget.REFRESH"
         private const val ACTION_TICK = "com.example.timetable.widget.TICK"
 
+        private val ROW_IDS = intArrayOf(
+            R.id.tvCourse1, R.id.tvCourse2, R.id.tvCourse3, R.id.tvCourse4, R.id.tvCourse5,
+            R.id.tvCourse6, R.id.tvCourse7, R.id.tvCourse8, R.id.tvCourse9, R.id.tvCourse10
+        )
+
         /** App 内课表有更新时调用，刷新所有小组件 */
         fun refresh(context: Context) {
             runCatching {
@@ -88,49 +93,66 @@ class NextClassWidgetProvider : AppWidgetProvider() {
 
         private fun updateInner(context: Context, manager: AppWidgetManager, id: Int) {
             val options = manager.getAppWidgetOptions(id)
-            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 260)
-            // 2 列窄组件用单独一行的倒计时，避免文字被裁掉
-            val layout = if (width < 180) R.layout.widget_next_narrow else R.layout.widget_next_class
-            val views = RemoteViews(context.packageName, layout)
+            val views = RemoteViews(context.packageName, R.layout.widget_next_class)
             val accent = ContextCompat.getColor(context, R.color.accent)
             val dim = ContextCompat.getColor(context, R.color.text_dim)
             val faint = ContextCompat.getColor(context, R.color.text_faint)
+            val danger = ContextCompat.getColor(context, R.color.danger)
 
             bindBase(context, views)
 
-            val next = NextClass.find(context)
-            val today = NextClass.today(context)
-            val now = System.currentTimeMillis()
-
+            // 2×2 / 2×3 / 2×4 / 4×4 对应的行数；行高由权重平分，不会留空白
             val maxRows = when {
-                height < 150 -> 0   // 2×2 / 4×2：只保留下一节课
-                height < 200 -> 2   // 2×3 / 4×3
-                height < 240 -> 5   // 2×4
-                else -> 8           // 4×4
+                height < 150 -> 3
+                height < 200 -> 5
+                height < 240 -> 7
+                else -> 10
             }
+            // 尺寸越大字号越大，避免小字堆在大卡片里
+            val nameSize = when {
+                height < 150 -> 17f
+                height >= 240 -> 22f
+                else -> 19f
+            }
+            val rowSize = when {
+                height < 150 -> 10f
+                height >= 240 -> 13f
+                else -> 11f
+            }
+            views.setTextViewTextSize(R.id.tvWidgetName, TypedValue.COMPLEX_UNIT_SP, nameSize)
+            ROW_IDS.forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, rowSize) }
+
+            val next = NextClass.find(context)
+            val today = NextClass.day(context, 0)
+            val tomorrow = NextClass.day(context, 1)
+            val now = System.currentTimeMillis()
 
             // ---------- 最近的一节课（大字） ----------
             if (next == null) {
                 if (today == null) {
                     views.setTextViewText(R.id.tvWidgetTitle, "小组件暂无数据")
-                    views.setTextColor(R.id.tvWidgetTitle, ContextCompat.getColor(context, R.color.danger))
+                    views.setTextColor(R.id.tvWidgetTitle, danger)
                     views.setTextViewText(R.id.tvWidgetName, "本地课表还没缓存")
                     views.setTextViewText(R.id.tvWidgetTime, "打开 App 登录并同步一次")
                     views.setTextViewText(R.id.tvWidgetPlace, "同步后小组件可离线显示")
                     views.setViewVisibility(R.id.tvWidgetPlace, View.VISIBLE)
                 } else {
-                    views.setTextViewText(R.id.tvWidgetTitle, "下一节课")
+                    val empty = today.isEmpty() && tomorrow.isNullOrEmpty()
+                    views.setTextViewText(R.id.tvWidgetTitle, if (empty) "近期没有课" else "下一节课")
                     views.setTextColor(R.id.tvWidgetTitle, dim)
                     views.setTextViewText(
                         R.id.tvWidgetName,
-                        if (today.isEmpty()) "近期没有课" else "今天的课已结束"
+                        when {
+                            empty -> "这两天都没有课"
+                            today.isNotEmpty() -> "今天的课已结束"
+                            else -> "今天没有课"
+                        }
                     )
                     views.setTextViewText(R.id.tvWidgetTime, "点右上角刷新，或打开 App 查看完整课表")
                     views.setTextViewText(R.id.tvWidgetPlace, "")
                     views.setViewVisibility(R.id.tvWidgetPlace, View.GONE)
                 }
-                views.setViewVisibility(R.id.countdownRow, View.GONE)
             } else {
                 val ongoing = now in next.startMillis until next.endMillis
                 val (from, to) = TimetableSpec.span(next.course.startTime, next.course.endTime)
@@ -148,78 +170,69 @@ class NextClassWidgetProvider : AppWidgetProvider() {
                     next.course.teacher.ifBlank { null }
                 ).joinToString(" · ")
                 views.setTextViewText(R.id.tvWidgetPlace, place)
-                // 2×2 高度不够，隐藏教室/教师行；2×3 以上显示
                 views.setViewVisibility(
                     R.id.tvWidgetPlace,
-                    if (place.isNotBlank() && maxRows > 0) View.VISIBLE else View.GONE
-                )
-
-                val target = if (ongoing) next.endMillis else next.startMillis
-                val remain = (target - now).coerceAtLeast(0L)
-                views.setViewVisibility(R.id.countdownRow, View.VISIBLE)
-                views.setTextViewText(
-                    R.id.tvWidgetCountdown,
-                    NextClass.wordsPrefix(remain, ongoing)
+                    if (place.isNotBlank()) View.VISIBLE else View.GONE
                 )
             }
 
-            // ---------- 今天全部课程（小字） ----------
-            val rowIds = intArrayOf(
-                R.id.tvCourse1, R.id.tvCourse2, R.id.tvCourse3, R.id.tvCourse4,
-                R.id.tvCourse5, R.id.tvCourse6, R.id.tvCourse7, R.id.tvCourse8
+            // ---------- 课程列表：今天有课看今天，今天没课（假日 / 调休）看明天 ----------
+            val list: List<Occurrence>
+            val head: String
+            if (!today.isNullOrEmpty()) {
+                list = today
+                head = "今日课程"
+            } else if (!tomorrow.isNullOrEmpty()) {
+                list = tomorrow
+                head = "明日课程"
+            } else {
+                list = emptyList()
+                head = "今日课程"
+            }
+
+            views.setTextViewText(
+                R.id.tvTodayHead,
+                if (today == null) "本地缓存未加载" else head
             )
 
-            if (maxRows == 0) {
-                views.setViewVisibility(R.id.tvTodayHead, View.GONE)
-                rowIds.forEach { views.setViewVisibility(it, View.GONE) }
-            } else if (today == null) {
-                views.setTextViewText(R.id.tvTodayHead, "本地缓存未加载")
-                views.setViewVisibility(R.id.tvTodayHead, View.VISIBLE)
-                rowIds.forEach { views.setViewVisibility(it, View.GONE) }
-            } else if (today.isEmpty()) {
-                views.setTextViewText(R.id.tvTodayHead, "今日课程 · 今天没有课")
-                views.setViewVisibility(R.id.tvTodayHead, View.VISIBLE)
-                rowIds.forEach { views.setViewVisibility(it, View.GONE) }
-            } else {
-                views.setTextViewText(R.id.tvTodayHead, "今日课程")
-                views.setViewVisibility(R.id.tvTodayHead, View.VISIBLE)
-                var show = minOf(today.size, maxRows)
-                var more = false
-                if (today.size > maxRows && maxRows >= 4) {
-                    // 空间够时留最后一行提示还有多少节
-                    show = maxRows - 1
-                    more = true
-                }
-                for (i in rowIds.indices) {
-                    if (i < show) {
-                        val o = today[i]
-                        val marker = when {
-                            now in o.startMillis until o.endMillis -> "▶ "
-                            next != null && o.startMillis == next.startMillis -> "▶ "
-                            else -> ""
-                        }
-                        val loc = o.course.location.trim()
-                        val line = "$marker${o.course.startTime}  ${o.course.name}" +
-                                if (loc.isEmpty()) "" else " · $loc"
-                        views.setTextViewText(rowIds[i], line)
-                        views.setTextColor(
-                            rowIds[i],
-                            when {
-                                now in o.startMillis until o.endMillis -> accent
-                                next != null && o.startMillis == next.startMillis -> accent
-                                o.endMillis < now -> faint
-                                else -> dim
-                            }
-                        )
-                        views.setViewVisibility(rowIds[i], View.VISIBLE)
-                    } else if (more && i == rowIds.size - 1) {
-                        views.setTextViewText(rowIds[i], "还有 ${today.size - show} 节 · 打开 App 查看")
-                        views.setTextColor(rowIds[i], dim)
-                        views.setViewVisibility(rowIds[i], View.VISIBLE)
-                    } else {
-                        views.setViewVisibility(rowIds[i], View.GONE)
+            for (i in ROW_IDS.indices) {
+                val row = ROW_IDS[i]
+                if (i < maxRows && i < list.size) {
+                    val o = list[i]
+                    val marker = when {
+                        now in o.startMillis until o.endMillis -> "▶ "
+                        next != null && o.startMillis == next.startMillis -> "▶ "
+                        else -> ""
                     }
+                    val loc = o.course.location.trim()
+                    views.setTextViewText(
+                        row,
+                        "$marker${o.course.startTime}  ${o.course.name}" +
+                                if (loc.isEmpty()) "" else " · $loc"
+                    )
+                    views.setTextColor(
+                        row,
+                        when {
+                            now in o.startMillis until o.endMillis -> accent
+                            next != null && o.startMillis == next.startMillis -> accent
+                            o.endMillis < now -> faint
+                            else -> dim
+                        }
+                    )
+                    views.setViewVisibility(row, View.VISIBLE)
+                } else if (i == maxRows && list.size > maxRows) {
+                    views.setTextViewText(row, "还有 ${list.size - maxRows} 节 · 打开 App 查看")
+                    views.setTextColor(row, faint)
+                    views.setViewVisibility(row, View.VISIBLE)
+                } else {
+                    views.setViewVisibility(row, View.GONE)
                 }
+            }
+            // 没有课也要留一行说明，否则 4×4 会显得空
+            if (list.isEmpty() && today != null) {
+                views.setTextViewText(ROW_IDS[0], "今天和明天都没有课")
+                views.setTextColor(ROW_IDS[0], faint)
+                views.setViewVisibility(ROW_IDS[0], View.VISIBLE)
             }
 
             manager.updateAppWidget(id, views)
@@ -227,10 +240,7 @@ class NextClassWidgetProvider : AppWidgetProvider() {
 
         private fun showError(context: Context, manager: AppWidgetManager, id: Int) {
             runCatching {
-                val options = manager.getAppWidgetOptions(id)
-                val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-                val layout = if (width < 180) R.layout.widget_next_narrow else R.layout.widget_next_class
-                val views = RemoteViews(context.packageName, layout)
+                val views = RemoteViews(context.packageName, R.layout.widget_next_class)
                 bindBase(context, views)
                 views.setTextViewText(R.id.tvWidgetTitle, "小组件异常")
                 views.setTextColor(R.id.tvWidgetTitle, ContextCompat.getColor(context, R.color.danger))
@@ -238,12 +248,7 @@ class NextClassWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.tvWidgetTime, "点右上角刷新；仍失败请打开 App 检查")
                 views.setTextViewText(R.id.tvWidgetPlace, "可能是缓存损坏、未登录或系统限制")
                 views.setViewVisibility(R.id.tvWidgetPlace, View.VISIBLE)
-                views.setViewVisibility(R.id.countdownRow, View.GONE)
-                views.setViewVisibility(R.id.tvTodayHead, View.GONE)
-                intArrayOf(
-                    R.id.tvCourse1, R.id.tvCourse2, R.id.tvCourse3, R.id.tvCourse4,
-                    R.id.tvCourse5, R.id.tvCourse6, R.id.tvCourse7, R.id.tvCourse8
-                ).forEach { views.setViewVisibility(it, View.GONE) }
+                ROW_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                 manager.updateAppWidget(id, views)
             }
         }
@@ -264,7 +269,7 @@ class NextClassWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.btnWidgetRefresh, refreshPi)
         }
 
-        /** 每分钟对齐一次，更新“X 小时 Y 分”文案 */
+        /** 每分钟对齐一次：跨节次、跨天时刷新列表 */
         private fun scheduleTick(context: Context) {
             val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
             val now = System.currentTimeMillis()
