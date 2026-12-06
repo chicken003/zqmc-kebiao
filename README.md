@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chicken003/zqmc-kebiao/releases/latest"><img src="https://img.shields.io/badge/最新版本-v1.9.4-6C5CE7" alt="最新版本" /></a>
+  <a href="https://github.com/chicken003/zqmc-kebiao/releases/latest"><img src="https://img.shields.io/badge/最新版本-v1.9.5-6C5CE7" alt="最新版本" /></a>
   <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0+" />
   <img src="https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT License" /></a>
@@ -32,8 +32,8 @@
 | 适用学校 | 肇庆医学院 |
 | 教务系统 | 正方教务 V9 |
 | 应用类型 | 工具类 · 课表查询 |
-| 当前版本 | **v1.9.4**（versionCode 14） |
-| 安装包大小 | 约 4.3 MB（Debug APK，4,511,965 字节） |
+| 当前版本 | **v1.9.5**（versionCode 15） |
+| 安装包大小 | 约 4.3 MB（Debug APK，4,505,595 字节） |
 | 开发语言 | Kotlin |
 | 最低系统 | Android 7.0（API 24） |
 | 目标系统 | Android 14（API 34） |
@@ -49,7 +49,7 @@
 进入 [**Releases 页面**](https://github.com/chicken003/zqmc-kebiao/releases/latest)，在最新版本的 **Assets** 中下载：
 
 ```text
-肇医课表-1.9.4-debug.apk
+肇医课表-1.9.5-debug.apk
 ```
 
 ### 手机安装步骤
@@ -60,12 +60,12 @@
 4. 登录成功后等待课表同步，进入「近三日」或「本周」查看。
 5. 如果暂时不能登录，但以前同步过课表，可以在登录页选择「先看本地课表（免登录）」。
 
-> 当前发布的是 **Debug 签名安装包**。本次 APK 与此前 1.7～1.9.3 版本使用同一签名，可以直接覆盖安装；不要先卸载，否则应用私有目录里的本地课表、备注和设置也会被删除。
+> 当前发布的是 **Debug 签名安装包**。本次 APK 与此前 1.7～1.9.4 版本使用同一签名，可以直接覆盖安装；不要先卸载，否则应用私有目录里的本地课表、备注和设置也会被删除。
 
 ### 文件校验
 
 ```text
-SHA-256: 4d289b3a1a93ab01ea76aa1c69147f18d1977b98ac5356155167f6d27f133079
+SHA-256: 719bc8ce5d6b0785cd28f49b61c950c2329cfadb8fca1fc9df98f66a1acd89df
 ```
 
 ---
@@ -103,7 +103,8 @@ SHA-256: 4d289b3a1a93ab01ea76aa1c69147f18d1977b98ac5356155167f6d27f133079
 - 显示下一节课、日期、教室和倒计时；较大的尺寸可列出更多今日课程。
 - 数据来自本地缓存，小组件本身不访问学校教务接口。
 - 没有缓存或读取异常时，会显示「暂无数据 / 异常」原因，不留下空白卡片。
-- 秒数刷新、跨天和重启后的表现受手机桌面及系统后台策略影响，仍需具体机型验证。
+- 倒计时精确到分钟，由 App 每分钟校正；跨天和重启后的表现受手机桌面及系统后台策略影响，仍需具体机型验证。
+- 组件只使用桌面支持的静态控件（文本、图片、布局），不依赖列表/翻转之类的集合控件，避免部分桌面「无法加载小组件」。
 
 ### 系统日历
 
@@ -345,7 +346,6 @@ keyPassword=******
 │       │   │   ├── CourseEditActivity.kt  # 手动加课、调课、换教室
 │       │   │   ├── Edits.kt               # 本地课程覆盖层
 │       │   │   ├── NextClassWidgetProvider.kt
-│       │   │   ├── WidgetSecondsService.kt
 │       │   │   ├── CalendarSync.kt        # 系统日历写入与删除
 │       │   │   ├── CalendarRecords.kt     # 已写入事件 ID
 │       │   │   ├── ImportActivity.kt      # 日历导入界面
@@ -411,7 +411,7 @@ keyPassword=******
 
 ### Q5：为什么「我的」里班级等资料是「—」？
 
-1.9.1 起已更换个人信息解析方式，并增加备用接口。1.9.4 若仍有个别字段为空，可点击页面提示重新抓取；仍失败时，请提供**脱敏后的页面截图和版本号**，不要提交完整个人资料或账号密码。
+1.9.1 起已更换个人信息解析方式，并增加备用接口。1.9.5 若仍有个别字段为空，可点击页面提示重新抓取；仍失败时，请提供**脱敏后的页面截图和版本号**，不要提交完整个人资料或账号密码。
 
 ### Q6：断网后还能看吗？
 
@@ -475,7 +475,7 @@ Android 用签名判断升级关系。不同电脑自动生成的 Debug 签名�
 3. 学校教务系统可能随时调整；因此产生的登录失败、字段缺失或周次差异，需要按实际页面重新适配。
 4. 用户应核对自己的官方课表。因数据解析、系统后台限制或网络异常造成的误差，不应作为请假、考试安排或其他重要决定的唯一依据。
 5. 不得利用本项目批量抓取、频繁请求、绕过学校访问控制、修改学校数据或开展商业活动。
-6. 使用者应自行保管账号、设备与签名文件，并对使用本软件作出的操作负责。
+6. 使用者自行保管账号、设备与签名文件，并对使用本软件作出的操作负责。
 
 ---
 
