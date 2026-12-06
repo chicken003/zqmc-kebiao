@@ -7,7 +7,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -19,7 +18,8 @@ import androidx.core.content.ContextCompat
  * - 可缩放，按 2×2 / 2×3 / 2×4 / 4×4 自动切换显示行数；
  * - 上半部分：最近的一节课，字号最大；
  * - 下半部分：今天课程的小字列表（2×2 不显示列表）；
- * - 倒计时用“X 小时 Y 分” + 60 帧秒计数器，秒数由桌面进程自己翻，不逐秒唤醒 App；
+ * - 倒计时显示“X 小时 Y 分”，每分钟校正一次，不逐秒唤醒 App；
+ * - 只使用桌面支持的静态控件，不依赖列表/翻页等集合控件，避免部分桌面加载失败；
  * - 读取失败/没有缓存时，小组件内会直接显示异常原因，不再是一块空白。
  */
 class NextClassWidgetProvider : AppWidgetProvider() {
@@ -90,7 +90,7 @@ class NextClassWidgetProvider : AppWidgetProvider() {
             val options = manager.getAppWidgetOptions(id)
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 260)
-            // 2 列窄组件用竖排倒计时，避免“X 小时 Y 分 + 秒”挤成一行被裁掉
+            // 2 列窄组件用单独一行的倒计时，避免文字被裁掉
             val layout = if (width < 180) R.layout.widget_next_narrow else R.layout.widget_next_class
             val views = RemoteViews(context.packageName, layout)
             val accent = ContextCompat.getColor(context, R.color.accent)
@@ -98,7 +98,6 @@ class NextClassWidgetProvider : AppWidgetProvider() {
             val faint = ContextCompat.getColor(context, R.color.text_faint)
 
             bindBase(context, views)
-            bindSecondsAdapter(context, views, id)
 
             val next = NextClass.find(context)
             val today = NextClass.today(context)
@@ -162,10 +161,6 @@ class NextClassWidgetProvider : AppWidgetProvider() {
                     R.id.tvWidgetCountdown,
                     NextClass.wordsPrefix(remain, ongoing)
                 )
-                // 秒计数器从当前秒开始；之后由桌面进程里的 AdapterViewFlipper 每秒翻一页
-                runCatching {
-                    views.setDisplayedChild(R.id.flipSeconds, NextClass.secondsOf(remain))
-                }
             }
 
             // ---------- 今天全部课程（小字） ----------
@@ -269,18 +264,7 @@ class NextClassWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.btnWidgetRefresh, refreshPi)
         }
 
-        private fun bindSecondsAdapter(context: Context, views: RemoteViews, id: Int) {
-            val secondsIntent = Intent(context, WidgetSecondsService::class.java).apply {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                data = Uri.parse("widget://seconds/$id")
-            }
-            views.setRemoteAdapter(R.id.flipSeconds, secondsIntent)
-        }
-
-        /**
-         * 每分钟对齐一次：更新“X 小时 Y 分”并校正秒计数器。
-         * 秒的逐秒跳动由 AdapterViewFlipper 在桌面进程完成。
-         */
+        /** 每分钟对齐一次，更新“X 小时 Y 分”文案 */
         private fun scheduleTick(context: Context) {
             val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
             val now = System.currentTimeMillis()
