@@ -75,12 +75,16 @@ class NextClassWidgetProvider : AppWidgetProvider() {
             R.id.tvCourse6, R.id.tvCourse7, R.id.tvCourse8, R.id.tvCourse9, R.id.tvCourse10
         )
 
-        /** App 内课表有更新时调用，刷新所有小组件 */
+        /** App 内课表有更新时调用，刷新三种尺寸的全部小组件 */
         fun refresh(context: Context) {
-            runCatching {
-                context.sendBroadcast(
-                    Intent(ACTION_REFRESH).setClass(context, NextClassWidgetProvider::class.java)
-                )
+            listOf(
+                NextClassWidgetProvider::class.java,
+                WidgetWideProvider::class.java,
+                WidgetBigProvider::class.java
+            ).forEach { cls ->
+                runCatching {
+                    context.sendBroadcast(Intent(ACTION_REFRESH).setClass(context, cls))
+                }
             }
         }
 
