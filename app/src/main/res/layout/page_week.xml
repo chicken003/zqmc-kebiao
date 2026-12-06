@@ -71,9 +71,8 @@
             android:id="@+id/weekScroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginBottom="98dp"
             android:clipToPadding="false"
-            android:paddingBottom="12dp"
+            android:paddingBottom="104dp"
             android:scrollbars="none">
 
             <LinearLayout
