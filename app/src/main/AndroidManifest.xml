@@ -65,5 +65,29 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_next_class_info" />
         </receiver>
+
+        <receiver
+            android:name=".WidgetWideProvider"
+            android:exported="true"
+            android:label="@string/widget_desc_wide">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_wide_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetBigProvider"
+            android:exported="true"
+            android:label="@string/widget_desc_big">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_big_info" />
+        </receiver>
     </application>
 </manifest>

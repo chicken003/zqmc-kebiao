@@ -17,4 +17,6 @@
     <string name="week_fmt">第 %1$d 周</string>
     <string name="settings">设置</string>
     <string name="widget_desc">下一节课与今日课程</string>
+    <string name="widget_desc_wide">今日课程一览</string>
+    <string name="widget_desc_big">整日课表与下一节课</string>
 </resources>
