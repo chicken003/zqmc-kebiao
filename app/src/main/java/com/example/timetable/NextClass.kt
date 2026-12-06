@@ -1,0 +1,143 @@
+package com.example.timetable
+
+import android.content.Context
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+/**
+ * 「下一节课」的共享计算，供首页卡片和桌面小组件使用。
+ * 只读本地缓存（meta + 周课表），不发起网络请求；
+ * 未来 14 天内有任何一周缓存缺失就返回 null，避免把“没加载”误判成“没课”。
+ */
+object NextClass {
+
+    fun find(ctx: Context): Occurrence? {
+        val api = TimetableApi(ctx.applicationContext)
+        val meta = api.cachedMeta() ?: return null
+        val now = System.currentTimeMillis()
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+        val cal = Calendar.getInstance()
+
+        for (offset in 0..13) {
+            cal.time = Date()
+            cal.add(Calendar.DAY_OF_YEAR, offset)
+            val date = cal.time
+            val dateStr = fmt.format(date)
+            val week = weekFor(meta, date)
+            val data = api.cachedWeek(meta, week) ?: return null
+            val dow = weekdayOf(date)
+            val items = data.items
+                .filter { it.day == dow }
+                .sortedBy { it.startTime }
+            for (c in items) {
+                val s = millisAt(dateStr, c.startTime) ?: continue
+                val e = millisAt(dateStr, c.endTime) ?: continue
+                if (e > now) return Occurrence(dateStr, week, c, s, e)
+            }
+        }
+        return null
+    }
+
+    /** 未来 N 天内的所有课程，用于统一提醒；缓存缺失的周直接跳过。 */
+    fun upcoming(ctx: Context, days: Int = 14): List<Occurrence> {
+        val api = TimetableApi(ctx.applicationContext)
+        val meta = api.cachedMeta() ?: return emptyList()
+        val now = System.currentTimeMillis()
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+        val cal = Calendar.getInstance()
+        val out = ArrayList<Occurrence>()
+        for (offset in 0 until days.coerceIn(1, 30)) {
+            cal.time = Date()
+            cal.add(Calendar.DAY_OF_YEAR, offset)
+            val date = cal.time
+            val dateStr = fmt.format(date)
+            val week = weekFor(meta, date)
+            val data = api.cachedWeek(meta, week) ?: continue
+            val dow = weekdayOf(date)
+            data.items.filter { it.day == dow }.forEach { c ->
+                val s = millisAt(dateStr, c.startTime) ?: return@forEach
+                val e = millisAt(dateStr, c.endTime) ?: return@forEach
+                if (e > now) out.add(Occurrence(dateStr, week, c, s, e))
+            }
+        }
+        return out.sortedBy { it.startMillis }
+    }
+
+    /** 今天所有课程，按开始时间排序；缓存缺失返回 null（与“今天没课”区分） */
+    fun today(ctx: Context): List<Occurrence>? {
+        val api = TimetableApi(ctx.applicationContext)
+        val meta = api.cachedMeta() ?: return null
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+        val date = Date()
+        val dateStr = fmt.format(date)
+        val week = weekFor(meta, date)
+        val data = api.cachedWeek(meta, week) ?: return null
+        val dow = weekdayOf(date)
+        return data.items
+            .filter { it.day == dow }
+            .sortedBy { it.startTime }
+            .mapNotNull { c ->
+                val s = millisAt(dateStr, c.startTime) ?: return@mapNotNull null
+                val e = millisAt(dateStr, c.endTime) ?: return@mapNotNull null
+                Occurrence(dateStr, week, c, s, e)
+            }
+    }
+
+    /** 把剩余毫秒压成“X 小时 Y 分”，秒数交给小组件里的秒计数器 */
+    fun wordsPrefix(ms: Long, ongoing: Boolean): String {
+        val total = (ms / 1000).coerceAtLeast(0)
+        val days = total / 86400
+        val hours = (total % 86400) / 3600
+        val minutes = (total % 3600) / 60
+        val head = if (ongoing) "进行中 · 还剩" else "还有"
+        return buildString {
+            append(head)
+            if (days > 0) append(" $days 天")
+            if (days > 0 || hours > 0) append(" $hours 小时")
+            append(" $minutes 分")
+        }
+    }
+
+    fun secondsOf(ms: Long): Int = ((ms / 1000) % 60).coerceIn(0, 59).toInt()
+
+    private fun weekFor(meta: Meta, date: Date): Int {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+        if (meta.startMonday.isNotBlank()) {
+            return runCatching {
+                val a = fmt.parse(meta.startMonday)!!.time
+                val t = fmt.parse(fmt.format(date))!!.time
+                val days = Math.floorDiv(t - a, 86400000L)
+                (1 + Math.floorDiv(days, 7)).toInt().coerceIn(1, meta.maxWeek)
+            }.getOrDefault(meta.nowWeek)
+        }
+        return meta.nowWeek
+    }
+
+    private fun weekdayOf(date: Date): Int =
+        when (Calendar.getInstance().apply { time = date }.get(Calendar.DAY_OF_WEEK)) {
+            Calendar.MONDAY -> 1; Calendar.TUESDAY -> 2; Calendar.WEDNESDAY -> 3
+            Calendar.THURSDAY -> 4; Calendar.FRIDAY -> 5; Calendar.SATURDAY -> 6
+            Calendar.SUNDAY -> 7; else -> 1
+        }
+
+    private fun millisAt(dateStr: String, hhmm: String): Long? = runCatching {
+        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA).parse("$dateStr $hhmm")?.time
+    }.getOrNull()
+
+    fun weekdayLabel(dateStr: String): String = runCatching {
+        val d = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).parse(dateStr)!!
+        "周${"一二三四五六日"[weekdayOf(d) - 1]}"
+    }.getOrDefault("")
+
+    fun relativeDay(dateStr: String): String {
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(Date())
+        return when (dateStr) {
+            today -> "今天"
+            Dates.shift(today, 1) -> "明天"
+            Dates.shift(today, 2) -> "后天"
+            else -> Dates.short(dateStr)
+        }
+    }
+}
