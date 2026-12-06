@@ -54,11 +54,6 @@
             android:name=".ReminderReceiver"
             android:exported="false" />
 
-        <service
-            android:name=".WidgetSecondsService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
-
         <receiver
             android:name=".NextClassWidgetProvider"
             android:exported="true"
