@@ -5,11 +5,7 @@
     android:targetCellHeight="2"
     android:minWidth="110dp"
     android:minHeight="110dp"
-    android:minResizeWidth="100dp"
-    android:minResizeHeight="100dp"
-    android:maxResizeWidth="460dp"
-    android:maxResizeHeight="460dp"
     android:previewLayout="@layout/widget_preview"
-    android:resizeMode="horizontal|vertical"
+    android:resizeMode="none"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen" />

@@ -16,9 +16,8 @@ import androidx.core.content.ContextCompat
 
 /**
  * 桌面小组件：
- * - 默认 2×2，可拖到 2×3 / 2×4 / 4×4；行数 3 / 5 / 7 / 10，行高按权重平分剩余空间；
- * - 2×2（高度 < 150dp）走紧凑模式：隐藏时间、教室和小标题，只留「第X节 + 课程名」；
- * - 上半部分：最近的一节课（大字），只显示课程、时间、教室教师，不显示倒计时；
+ * - 固定 2×2，只显示课程：隐藏时间、教室、教师和小标题，只留「第X节 + 课程名」；
+ * - 上半部分：最近的一节课（大字）；
  * - 下半部分：课程列表。有课时显示今天，今天没课（假日 / 调休）自动显示明天；
  * - 只使用桌面支持的静态控件，不依赖列表/翻页等集合控件，避免部分桌面加载失败；
  * - 读取失败/没有缓存时，小组件内会直接显示异常原因，不再是一块空白。
@@ -97,8 +96,6 @@ class NextClassWidgetProvider : AppWidgetProvider() {
         }
 
         private fun updateInner(context: Context, manager: AppWidgetManager, id: Int) {
-            val options = manager.getAppWidgetOptions(id)
-            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 260)
             val views = RemoteViews(context.packageName, R.layout.widget_next_class)
             val accent = ContextCompat.getColor(context, R.color.accent)
             val dim = ContextCompat.getColor(context, R.color.text_dim)
@@ -107,30 +104,15 @@ class NextClassWidgetProvider : AppWidgetProvider() {
 
             bindBase(context, views)
 
-            // 2×2 / 2×3 / 2×4 / 4×4 对应的行数；行高由权重平分，不会留空白
-            // 2×2 只有 3 行可写，内容必须让位：隐藏时间、教室和「今日课程」小标题，
-            // 列表只保留「第X节 + 课程名」，把纵向空间全留给课表
-            val compact = height < 150
-            val maxRows = when {
-                height < 150 -> 3
-                height < 200 -> 5
-                height < 240 -> 7
-                else -> 10
-            }
-            // 尺寸越大字号越大，避免小字堆在大卡片里
-            val nameSize = when {
-                height < 150 -> 16f
-                height >= 240 -> 22f
-                else -> 19f
-            }
-            val rowSize = when {
-                height < 150 -> 12f
-                height >= 240 -> 13f
-                else -> 11f
-            }
-            views.setViewVisibility(R.id.tvWidgetTime, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.tvWidgetPlace, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.tvTodayHead, if (compact) View.GONE else View.VISIBLE)
+            // 2×2 是固定条目，不再按高度猜尺寸（MIUI 返回像素值会让 dp 判断失效，
+            // 导致时间/教室/老师又都挤进来）。这里固定走紧凑模式：只留「第X节 课程名」。
+            // 想放更多课，直接添加 4×2 或 4×4 条目。
+            val maxRows = 3
+            val nameSize = 16f
+            val rowSize = 12f
+            views.setViewVisibility(R.id.tvWidgetTime, View.GONE)
+            views.setViewVisibility(R.id.tvWidgetPlace, View.GONE)
+            views.setViewVisibility(R.id.tvTodayHead, View.GONE)
             views.setTextViewTextSize(R.id.tvWidgetName, TypedValue.COMPLEX_UNIT_SP, nameSize)
             ROW_IDS.forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, rowSize) }
 
@@ -147,7 +129,7 @@ class NextClassWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.tvWidgetName, "本地课表还没缓存")
                     views.setTextViewText(R.id.tvWidgetTime, "打开 App 登录并同步一次")
                     views.setTextViewText(R.id.tvWidgetPlace, "同步后小组件可离线显示")
-                    views.setViewVisibility(R.id.tvWidgetPlace, if (compact) View.GONE else View.VISIBLE)
+                    views.setViewVisibility(R.id.tvWidgetPlace, View.GONE)
                 } else {
                     val empty = today.isEmpty() && tomorrow.isNullOrEmpty()
                     views.setTextViewText(R.id.tvWidgetTitle, if (empty) "近期没有课" else "下一节课")
@@ -180,10 +162,7 @@ class NextClassWidgetProvider : AppWidgetProvider() {
                     next.course.teacher.ifBlank { null }
                 ).joinToString(" · ")
                 views.setTextViewText(R.id.tvWidgetPlace, place)
-                views.setViewVisibility(
-                    R.id.tvWidgetPlace,
-                    if (!compact && place.isNotBlank()) View.VISIBLE else View.GONE
-                )
+                views.setViewVisibility(R.id.tvWidgetPlace, View.GONE)
             }
 
             // ---------- 课程列表：今天有课看今天，今天没课（假日 / 调休）看明天 ----------
@@ -214,19 +193,10 @@ class NextClassWidgetProvider : AppWidgetProvider() {
                         next != null && o.startMillis == next.startMillis -> "▶ "
                         else -> ""
                     }
-                    val loc = o.course.location.trim()
                     val (from, to) = TimetableSpec.span(o.course.startTime, o.course.endTime)
                     val label = TimetableSpec.labelFor(from, to)
-                    views.setTextViewText(
-                        row,
-                        if (compact) {
-                            // 2×2：只要「第几节 + 课程名」，不写上课时间和教室
-                            "$marker$label  ${o.course.name}"
-                        } else {
-                            "$marker${o.course.startTime}  ${o.course.name}" +
-                                    if (loc.isEmpty()) "" else " · $loc"
-                        }
-                    )
+                    // 2×2：只要「第几节 + 课程名」，不写上课时间和教室
+                    views.setTextViewText(row, "$marker$label  ${o.course.name}")
                     views.setTextColor(
                         row,
                         when {
@@ -237,17 +207,13 @@ class NextClassWidgetProvider : AppWidgetProvider() {
                         }
                     )
                     views.setViewVisibility(row, View.VISIBLE)
-                } else if (!compact && i == maxRows && list.size > maxRows) {
-                    views.setTextViewText(row, "还有 ${list.size - maxRows} 节 · 打开 App 查看")
-                    views.setTextColor(row, faint)
-                    views.setViewVisibility(row, View.VISIBLE)
                 } else {
                     views.setViewVisibility(row, View.GONE)
                 }
             }
-            // 没有课也要留一行说明，否则 4×4 会显得空
+            // 没有课也要留一行说明，否则会显得空
             if (list.isEmpty() && today != null) {
-                views.setTextViewText(ROW_IDS[0], if (compact) "这两天都没课" else "今天和明天都没有课")
+                views.setTextViewText(ROW_IDS[0], "这两天都没课")
                 views.setTextColor(ROW_IDS[0], faint)
                 views.setViewVisibility(ROW_IDS[0], View.VISIBLE)
             }
@@ -264,7 +230,7 @@ class NextClassWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.tvWidgetName, "读取本地课表失败")
                 views.setTextViewText(R.id.tvWidgetTime, "点右上角刷新；仍失败请打开 App 检查")
                 views.setTextViewText(R.id.tvWidgetPlace, "可能是缓存损坏、未登录或系统限制")
-                views.setViewVisibility(R.id.tvWidgetPlace, View.VISIBLE)
+                views.setViewVisibility(R.id.tvWidgetPlace, View.GONE)
                 ROW_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                 manager.updateAppWidget(id, views)
             }
