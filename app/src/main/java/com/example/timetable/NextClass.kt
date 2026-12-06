@@ -65,12 +65,15 @@ object NextClass {
         return out.sortedBy { it.startMillis }
     }
 
-    /** 今天所有课程，按开始时间排序；缓存缺失返回 null（与“今天没课”区分） */
-    fun today(ctx: Context): List<Occurrence>? {
+    /** 今天所有课程；缓存缺失返回 null（与“今天没课”区分） */
+    fun today(ctx: Context): List<Occurrence>? = day(ctx, 0)
+
+    /** 相对今天第 offset 天的课程；offset=0 今天、1 明天。缓存缺失返回 null */
+    fun day(ctx: Context, offset: Int): List<Occurrence>? {
         val api = TimetableApi(ctx.applicationContext)
         val meta = api.cachedMeta() ?: return null
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
-        val date = Date()
+        val date = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }.time
         val dateStr = fmt.format(date)
         val week = weekFor(meta, date)
         val data = api.cachedWeek(meta, week) ?: return null
@@ -85,7 +88,7 @@ object NextClass {
             }
     }
 
-    /** 把剩余毫秒压成“X 小时 Y 分”，小组件按分钟展示 */
+    /** 把剩余毫秒压成“X 小时 Y 分”，首页卡片倒计时使用 */
     fun wordsPrefix(ms: Long, ongoing: Boolean): String {
         val total = (ms / 1000).coerceAtLeast(0)
         val days = total / 86400
