@@ -7,7 +7,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
@@ -116,9 +115,10 @@ class NextClassWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.tvWidgetName, TypedValue.COMPLEX_UNIT_SP, nameSize)
             ROW_IDS.forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, rowSize) }
 
-            val next = NextClass.find(context)
-            val today = NextClass.day(context, 0)
-            val tomorrow = NextClass.day(context, 1)
+            val s = NextClass.snapshot(context)
+            val next = s.next
+            val today = s.today
+            val tomorrow = s.tomorrow
             val now = System.currentTimeMillis()
 
             // ---------- 最近的一节课（大字） ----------
@@ -252,19 +252,13 @@ class NextClassWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.btnWidgetRefresh, refreshPi)
         }
 
-        /** 每分钟对齐一次：跨节次、跨天时刷新列表 */
+        /** 每分钟对齐一次：跨节次、跨天时刷新列表。用非精确闹钟交给系统批量对齐，更省电。 */
         private fun scheduleTick(context: Context) {
             val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
             val now = System.currentTimeMillis()
             val next = (now / 60_000 + 1) * 60_000 + 800
             val pi = tickIntent(context)
-            runCatching {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-                    am.set(AlarmManager.RTC, next, pi)
-                } else {
-                    am.setExactAndAllowWhileIdle(AlarmManager.RTC, next, pi)
-                }
-            }
+            runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC, next, pi) }
         }
 
         private fun cancelTick(context: Context) {
