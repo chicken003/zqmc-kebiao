@@ -16,7 +16,7 @@
 > **非官方项目**：本应用与肇庆医学院官方无关，仅用于个人课表查询与 Android 技术学习。
 
 <p align="center">
-  <img src="Screenshot_2026-12-07-10-59-51-053_com.zqmc.kebiao-edit.png" width="250" alt="近三日：下一节课与今日课程" />
+  <img src="1796613304447.png" width="250" alt="近三日：下一节课与今日课程" />
   <img src="1796612971760.png" width="250" alt="本周课表" />
   <img src="Screenshot_2026-12-07-10-22-44-684_com.zqmc.kebiao-edit.png" width="250" alt="登录页" />
 </p>
