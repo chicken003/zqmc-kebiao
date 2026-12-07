@@ -13,6 +13,9 @@ jobs:
   build:
     name: 单元测试 / Lint / APK 构建
     runs-on: ubuntu-latest
+    env:
+      # secrets 上下文不能直接用在 step 的 if 条件里，先在这里算成普通环境变量
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
 
     steps:
       - name: 检出代码
@@ -43,7 +46,7 @@ jobs:
       # 只有在仓库 Secrets 里配了签名材料时才签 Release；否则跳过，
       # 保证 fork 或未配置密钥的提交也能构建通过。
       - name: 准备正式签名（可选）
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: env.HAS_KEYSTORE == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
@@ -63,7 +66,7 @@ jobs:
         run: gradle assembleRelease --no-daemon --console=plain
 
       - name: 校验签名（已配置密钥时）
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: env.HAS_KEYSTORE == 'true'
         run: |
           APKSIGNER=$(ls "$ANDROID_SDK_ROOT/build-tools/"*/apksigner | tail -1)
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
