@@ -406,5 +406,6 @@ keyPassword=******
 - 原始安卓模板：[Yurizz/school-timetable-bootstrap](https://github.com/Yurizz/school-timetable-bootstrap)
 - 网络请求：[OkHttp](https://github.com/square/okhttp)
 - Android 基础组件：AndroidX / Kotlin Coroutines
+- 作者微信：bugeling / 13512710478
 
 本项目使用 [MIT License](LICENSE)。原始模板版权归 **Yurizz（2026）** 所有，相关版权声明已在 LICENSE 中保留。
