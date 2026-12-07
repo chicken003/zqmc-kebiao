@@ -40,6 +40,59 @@ object NextClass {
         return null
     }
 
+    /**
+     * 一次算清「下一节课、今天、明天」，供桌面小组件使用。
+     * find + day(0) + day(1) 三个入口各自会新建 Api 并重复解析同一周的缓存 JSON；
+     * 这里合并成一次，meta 只解析一次、每个周缓存只解析一次，降低组件每分钟刷新的 CPU / GC。
+     */
+    class Snapshot(
+        val next: Occurrence?,
+        val today: List<Occurrence>?,
+        val tomorrow: List<Occurrence>?
+    )
+
+    fun snapshot(ctx: Context): Snapshot {
+        val api = TimetableApi(ctx.applicationContext)
+        val meta = api.cachedMeta() ?: return Snapshot(null, null, null)
+        val now = System.currentTimeMillis()
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+        val cal = Calendar.getInstance()
+        val weekData = HashMap<Int, TimetableData?>()
+
+        fun dataForWeek(week: Int): TimetableData? {
+            if (weekData.containsKey(week)) return weekData[week]
+            val d = api.cachedWeek(meta, week)
+            weekData[week] = d
+            return d
+        }
+
+        fun dayOccurrences(offset: Int): List<Occurrence>? {
+            cal.time = Date(now)
+            cal.add(Calendar.DAY_OF_YEAR, offset)
+            val date = cal.time
+            val dateStr = fmt.format(date)
+            val week = weekFor(meta, date)
+            val data = dataForWeek(week) ?: return null
+            val dow = weekdayOf(date)
+            return data.items
+                .filter { it.day == dow }
+                .sortedBy { it.startTime }
+                .mapNotNull { c ->
+                    val s = millisAt(dateStr, c.startTime) ?: return@mapNotNull null
+                    val e = millisAt(dateStr, c.endTime) ?: return@mapNotNull null
+                    Occurrence(dateStr, week, c, s, e)
+                }
+        }
+
+        var next: Occurrence? = null
+        for (offset in 0..13) {
+            val occs = dayOccurrences(offset) ?: break
+            next = occs.firstOrNull { it.endMillis > now }
+            if (next != null) break
+        }
+        return Snapshot(next, dayOccurrences(0), dayOccurrences(1))
+    }
+
     /** 未来 N 天内的所有课程，用于统一提醒；缓存缺失的周直接跳过。 */
     fun upcoming(ctx: Context, days: Int = 14): List<Occurrence> {
         val api = TimetableApi(ctx.applicationContext)

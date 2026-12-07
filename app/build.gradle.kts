@@ -19,8 +19,8 @@ android {
         applicationId = "com.zqmc.kebiao"
         minSdk = 24
         targetSdk = 34
-        versionCode = 20
-        versionName = "1.9.10"
+        versionCode = 21
+        versionName = "1.9.11"
     }
 
     signingConfigs {

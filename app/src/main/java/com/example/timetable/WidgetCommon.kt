@@ -4,7 +4,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.widget.RemoteViews
 
 /**
@@ -26,9 +25,10 @@ object WidgetCommon {
     )
 
     fun snap(ctx: Context): Snap {
-        val next = NextClass.find(ctx)
-        val today = NextClass.day(ctx, 0)
-        val tomorrow = NextClass.day(ctx, 1)
+        val s = NextClass.snapshot(ctx)
+        val next = s.next
+        val today = s.today
+        val tomorrow = s.tomorrow
         val list: List<Occurrence>
         val head: String
         if (!today.isNullOrEmpty()) {
@@ -60,18 +60,12 @@ object WidgetCommon {
         views.setOnClickPendingIntent(refreshId, refresh)
     }
 
-    /** 每分钟对齐一次：跨节次、跨天时自动换行 */
+    /** 每分钟对齐一次：跨节次、跨天时自动换行。用非精确闹钟交给系统批量对齐，更省电。 */
     fun scheduleTick(ctx: Context, cls: Class<*>) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
         val next = (System.currentTimeMillis() / 60_000 + 1) * 60_000 + 800
         val pi = tickIntent(ctx, cls)
-        runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-                am.set(AlarmManager.RTC, next, pi)
-            } else {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC, next, pi)
-            }
-        }
+        runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC, next, pi) }
     }
 
     fun cancelTick(ctx: Context, cls: Class<*>) {
