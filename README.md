@@ -1,8 +1,8 @@
 # 肇医课表 · ZQMC Kebiao
 
 <p align="center">
-  <strong>肇庆医学院学生用的课表 App</strong><br/>
-  登录一次教务，课表就存进手机；下一节课、近三日、本周，打开就能看。
+  <strong>肇庆医学院 · 课表 App</strong><br/>
+  登录一次，整学期课表存进手机；下节课在哪、还有多久上课，抬眼就知道。
 </p>
 
 <p align="center">
@@ -26,13 +26,13 @@
 <br/>
 
 <p align="center">
-  <a href="https://github.com/chicken003/zqmc-kebiao/raw/main/%E8%82%87%E5%8C%BB%E8%AF%BE%E8%A1%A8-3.0.0-release.apk">
+  <a href="https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.0.apk">
     <img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-%E8%82%87%E5%8C%BB%E8%AF%BE%E8%A1%A8%203.0.0-6C5CE7?style=for-the-badge&logo=android&logoColor=white" height="54" alt="下载肇医课表 3.0.0" />
   </a>
 </p>
 
 <h2 align="center">
-  <a href="https://github.com/chicken003/zqmc-kebiao/raw/main/%E8%82%87%E5%8C%BB%E8%AF%BE%E8%A1%A8-3.0.0-release.apk">⬇ 点这里下载 肇医课表 3.0.0（安卓 APK · 约 1 MB）</a>
+  <a href="https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.0.apk">⬇ 点这里下载 肇医课表 3.0.0（安卓 APK · 约 1 MB）</a>
 </h2>
 
 <p align="center"><sub>安卓 7.0 以上　·　不用注册，不用翻墙，不收集你的课表</sub></p>
@@ -41,7 +41,7 @@
 
 ## 三步装到手机上
 
-1. **下载**：点上面那个紫色的「下载」按钮，或者下面那行大字的链接，浏览器会直接开始下载 `肇医课表-3.0.0-release.apk`。
+1. **下载**：点上面那个紫色的「下载」按钮，或者下面那行大字的链接，浏览器会直接开始下载 `zqmc-kebiao-3.0.0.apk`。
 2. **安装**：在手机的文件管理里找到这个 apk，点它安装。如果系统提示「未知来源应用」，允许这一次即可。
 3. **登录**：打开 App，输入**自己的学号、教务系统密码、图片验证码**，等课表同步完成。以后打开就直接是课表。
 
@@ -119,11 +119,18 @@
 
 ## 项目简介
 
-在手机浏览器里查课表，通常要反复打开教务网站、输账号密码和验证码，页面也不一定适合手机竖屏。网络不稳定时，连已经查过的课都看不了。
+在手机上查课表这件事，本来挺麻烦：每次都要打开教务网页、输学号密码、认一遍歪歪扭扭的验证码，页面又是给电脑做的宽表格，宿舍网一卡就白等。
 
-肇医课表把这条链路简化成：**学号 + 教务密码 + 验证码登录 → 拿到校历、节次和整学期课表 → 原生界面展示并保存到本机**。成功同步一次后，看近三日、本周和后续周次都不用再开网页；断网时也能读已经存下来的课表。
+肇医课表把这件麻烦砍到最少：
 
-界面基于开源模板 [`Yurizz/school-timetable-bootstrap`](https://github.com/Yurizz/school-timetable-bootstrap) 改造，保留三页结构、Canvas 周表、课程配色和底栏交互；网络层、个人信息解析、本地缓存、日历、小组件和课程编辑按肇庆医学院正方教务 V9 重新实现。
+- **登录一次就够**：学号 + 教务密码 + 验证码，跟在学校官网登录一样
+- **课表存进手机**：校历、节次、整学期课程一次性拉下来，存在本地
+- **之后打开就看**：近三日、本周、任意一周，不用再联网，也不用再输密码
+- **顺手就能用**：桌面小组件、课前提醒、一键导入手机日历
+
+不会把你的课表传到任何第三方服务器，也没有广告。就是一个同学自己写、给同学用的工具，用不用得上自己判断。
+
+界面基于开源模板 [`Yurizz/school-timetable-bootstrap`](https://github.com/Yurizz/school-timetable-bootstrap) 改造，保留三页结构和周表样式；登录、数据解析、本地缓存、小组件、日历、提醒这些，按肇庆医学院的正方教务 V9 重新实现。
 
 ### 项目信息
 
@@ -364,7 +371,7 @@ keyPassword=******
 |---|---|
 | [提交 Bug](https://github.com/chicken003/zqmc-kebiao/issues/new?template=bug_report.yml) | 按模板填版本、机型、复现步骤和脱敏截图 |
 | [功能建议](https://github.com/chicken003/zqmc-kebiao/issues/new?template=feature_request.yml) | 说清楚遇到什么场景、为什么需要 |
-| [下载 APK](https://github.com/chicken003/zqmc-kebiao/raw/main/%E8%82%87%E5%8C%BB%E8%AF%BE%E8%A1%A8-3.0.0-release.apk) | 直接下安装包（991 KB，安卓 7.0 以上） |
+| [下载 APK](https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.0.apk) | 直接下安装包（991 KB，安卓 7.0 以上） |
 | [查看更新记录](https://github.com/chicken003/zqmc-kebiao/releases/latest) | 各版本改了什么、附源码包 |
 
 提问题时请不要公开姓名、学号、密码、Cookie、验证码里的会话信息或完整个人信息页。截图先打码，日志只留跟问题直接相关的部分。
