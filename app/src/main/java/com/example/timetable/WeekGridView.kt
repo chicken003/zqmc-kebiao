@@ -1,5 +1,6 @@
 package com.example.timetable
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -61,6 +62,12 @@ class WeekGridView @JvmOverloads constructor(
         color = ThemeUtil.color(context, R.color.text_faint); textSize = dp(10f); textAlign = Paint.Align.CENTER
     }
     private val paintTri = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    /** 点击时掠过格子的一层白，用来替代方框式的「按下」效果 */
+    private val paintFlash = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private var flashRect: RectF? = null
+    private var flashAlpha = 0f
+    private var flashAnim: ValueAnimator? = null
 
     private val hits = ArrayList<Pair<RectF, CourseItem>>()
 
@@ -183,6 +190,13 @@ class WeekGridView @JvmOverloads constructor(
 
             hits.add(rect to item)
         }
+
+        // 2.0：被点的格子先亮一下再褪去，让「点到了哪一格」有明确回声
+        val fr = flashRect
+        if (fr != null && flashAlpha > 0.004f) {
+            paintFlash.alpha = (flashAlpha * 255f).toInt().coerceIn(0, 255)
+            canvas.drawRoundRect(fr, corner, corner, paintFlash)
+        }
     }
 
     private fun todayIndex(): Int =
@@ -226,9 +240,28 @@ class WeekGridView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_UP) {
             hits.forEach { (rect, item) ->
-                if (rect.contains(event.x, event.y)) { onCourseClick?.invoke(item); return true }
+                if (rect.contains(event.x, event.y)) {
+                    flash(rect)
+                    onCourseClick?.invoke(item)
+                    return true
+                }
             }
         }
         return true
+    }
+
+    /** 点中的格子亮一下再褪去（0.26 → 0，260ms），成本只有一次重绘 */
+    private fun flash(rect: RectF) {
+        if (!Motion.allowed(context)) return
+        flashRect = RectF(rect)
+        flashAnim?.cancel()
+        flashAnim = ValueAnimator.ofFloat(0.26f, 0f).apply {
+            duration = 260
+            addUpdateListener {
+                flashAlpha = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
     }
 }
