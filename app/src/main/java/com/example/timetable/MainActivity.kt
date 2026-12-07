@@ -59,6 +59,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tabProfile: View
     private var currentTab = 1
 
+    // ---- 2.0 动效状态 ----
+    /** 某页是不是第一次打开：第一次给更足的「托起」入场，之后切页只用轻推 */
+    private val enteredTabs = booleanArrayOf(false, false, false)
+    /** 本次渲染出来、还没播放入场动画的元素 */
+    private val pendingReveal = ArrayList<View>()
+    private var profileStaggered = false
+    /** 翻周方向：-1 上一周，1 下一周，0 表示不是用户翻周（例如启动时加载） */
+    private var weekShiftDir = 0
+    private val density by lazy { resources.displayMetrics.density }
+
     // 底栏手势
     private var downX = 0f
     private var isDragging = false
@@ -104,16 +114,17 @@ class MainActivity : AppCompatActivity() {
         weekGrid.onCourseClick = { item -> showDetail(item) }
 
         findViewById<ImageView>(R.id.btnPrevWeek).setOnClickListener {
-            if (week > 1) { week--; userPickedWeek = true; showWeek() }
+            if (week > 1) { week--; userPickedWeek = true; weekShiftDir = -1; showWeek() }
         }
         findViewById<ImageView>(R.id.btnNextWeek).setOnClickListener {
             val max = meta?.maxWeek ?: 30
-            if (week < max) { week++; userPickedWeek = true; showWeek() }
+            if (week < max) { week++; userPickedWeek = true; weekShiftDir = 1; showWeek() }
         }
         findViewById<ImageView>(R.id.btnRefresh).setOnClickListener { sync(true) }
         tvWeek.setOnClickListener { pickStartMonday() }
 
         setupBarTouch()
+        setupMotion()
 
         pageProfile.findViewById<TextView>(R.id.btnLogout).setOnClickListener {
             if (offlineMode) {
@@ -201,6 +212,7 @@ class MainActivity : AppCompatActivity() {
         super.onConfigurationChanged(newConfig)
         // 旋转后重新按新屏幕高度算行高，并复位底栏指示器
         weekScroll.post { fitWeekRows() }
+        resetPageTransforms()
         layoutIndicator(false)
         ThemeUtil.applySystemBars(this)
     }
@@ -249,15 +261,109 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------- 底栏 ----------------
 
-    private fun switchTab(index: Int) {
+    /**
+     * 2.0：页签不再「瞬间显示 / 瞬间消失」。
+     * 第一次打开某页时整页从下方托起，之后来回切换则顺着指示器移动的方向轻推，
+     * 旧页朝反方向淡出。位移都控制在 9–18dp，只为让眼睛跟得上，不做整屏横移。
+     */
+    private fun switchTab(index: Int, animate: Boolean = true) {
+        val pages = arrayOf(pageToday, pageWeek, pageProfile)
+        val from = currentTab
         currentTab = index
-        pageToday.visibility = if (index == 0) View.VISIBLE else View.GONE
-        pageWeek.visibility = if (index == 1) View.VISIBLE else View.GONE
-        pageProfile.visibility = if (index == 2) View.VISIBLE else View.GONE
+        val dir = when {
+            index > from -> 1
+            index < from -> -1
+            else -> 0
+        }
+
+        for (i in pages.indices) {
+            val p = pages[i]
+            p.animate().cancel()
+            if (i == index) {
+                p.visibility = View.VISIBLE
+                if (!enteredTabs[i]) {
+                    enteredTabs[i] = true
+                    p.alpha = 1f
+                    p.translationX = 0f
+                    p.translationY = 0f
+                    // 「我的」页由里面的卡片各自错峰入场，整页不再淡入，避免双层淡入显得拖沓
+                    if (animate && i != 2) Motion.pageIn(p)
+                } else if (animate && dir != 0) {
+                    Motion.slideIn(p, dir * 14f)
+                } else {
+                    p.alpha = 1f
+                    p.translationX = 0f
+                    p.translationY = 0f
+                }
+            } else if (p.visibility == View.VISIBLE) {
+                if (animate && dir != 0) {
+                    Motion.slideOut(p, -dir * 9f) {
+                        // 只有「这一页确实不再是当前页」时才隐藏并复位；
+                        // 否则用户在动画途中切回来，会被这里钉成 alpha=1，把新动画打断。
+                        if (currentTab != i) {
+                            p.visibility = View.GONE
+                            p.alpha = 1f
+                            p.translationX = 0f
+                            p.translationY = 0f
+                        }
+                    }
+                } else {
+                    p.visibility = View.GONE
+                    p.alpha = 1f
+                    p.translationX = 0f
+                    p.translationY = 0f
+                }
+            }
+        }
+
         if (index == 0) startCountdown() else stopCountdown()
-        layoutIndicator(true)
+        layoutIndicator(animate)
+        if (index == 2) staggerProfileOnce()
     }
 
+    /** 给可点的卡片和按钮统一挂按压反馈：按下略缩、松手弹回 */
+    private fun setupMotion() {
+        listOf(R.id.nextCard, R.id.tomorrowCard).forEach { id ->
+            Motion.pressable(pageToday.findViewById<View>(id), 0.976f)
+        }
+        listOf(
+            R.id.btnTheme, R.id.btnWidget, R.id.btnCalendar,
+            R.id.btnClearCache, R.id.btnClearCred, R.id.btnLogout, R.id.btnAbout
+        ).forEach { id ->
+            Motion.pressable(pageProfile.findViewById<View>(id), 0.965f)
+        }
+        listOf(R.id.btnPrevWeek, R.id.btnNextWeek, R.id.btnRefresh).forEach { id ->
+            Motion.pressable(pageWeek.findViewById<View>(id), 0.86f)
+        }
+        // 「＋」是字，不缩放，只压暗，避免中文在缩放时发虚
+        pageWeek.findViewById<TextView>(R.id.btnAddCourse).let { Motion.pressDim(it) }
+    }
+
+    /** 我的页只有第一次进入时整体做一次错峰入场，之后来回切不再重复播 */
+    private fun staggerProfileOnce() {
+        if (profileStaggered) return
+        profileStaggered = true
+        val scroll = (pageProfile as? ViewGroup)?.getChildAt(0) as? ScrollView ?: return
+        val col = scroll.getChildAt(0) as? LinearLayout ?: return
+        val views = ArrayList<View>(col.childCount)
+        for (i in 0 until col.childCount) views.add(col.getChildAt(i))
+        Motion.stagger(views, step = 28, dy = 14f, dur = 220, maxDelay = 240)
+    }
+
+    /** 旋转屏幕后把页面的临时位移与透明度清干净，免得动画残在半路 */
+    private fun resetPageTransforms() {
+        arrayOf(pageToday, pageWeek, pageProfile).forEach {
+            it.animate().cancel()
+            it.alpha = 1f
+            it.translationX = 0f
+            it.translationY = 0f
+        }
+    }
+
+    /**
+     * 指示器换成柔性弹簧：起手快、收尾慢慢贴到目标位置，只过冲一点点，
+     * 比原来 Overshoot 1.05 那种「弹两下」更像玻璃在滑动。
+     */
     private fun layoutIndicator(animate: Boolean) {
         val bar = findViewById<View>(R.id.bottomBar)
         bar.post {
@@ -282,14 +388,19 @@ class MainActivity : AppCompatActivity() {
             }
             val targetX = tabCenters[currentTab] - iw / 2f
             indicator.post {
-                if (animate) {
+                indicator.animate().cancel()
+                if (animate && Motion.allowed(this@MainActivity)) {
+                    // 划过时玻璃被「点亮」一瞬，停下来正好回到常态
+                    indicator.alpha = 0.82f
                     indicator.animate()
                         .x(targetX)
-                        .setDuration(320)
-                        .setInterpolator(android.view.animation.OvershootInterpolator(1.05f))
+                        .alpha(1f)
+                        .setDuration(Motion.ms(this@MainActivity, 320))
+                        .setInterpolator(Motion.SPRING)
                         .start()
                 } else {
                     indicator.x = targetX
+                    indicator.alpha = 1f
                 }
             }
         }
@@ -306,6 +417,7 @@ class MainActivity : AppCompatActivity() {
                 MotionEvent.ACTION_DOWN -> {
                     downX = e.x
                     isDragging = false
+                    if (tabCenters[2] > 0f) pressIcon(nearestTab(e.x))
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -318,11 +430,13 @@ class MainActivity : AppCompatActivity() {
                 }
                 MotionEvent.ACTION_UP -> {
                     switchTab(nearestTab(e.x))
+                    releaseIcons()
                     isDragging = false
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     switchTab(currentTab)
+                    releaseIcons()
                     isDragging = false
                     true
                 }
@@ -351,6 +465,33 @@ class MainActivity : AppCompatActivity() {
         val maxX = tabCenters[2] - indicatorW / 2f
         indicator.animate().cancel()
         indicator.x = (x - indicatorW / 2f).coerceIn(minX, maxX)
+    }
+
+    /** 按下时把对应图标压小一点，松手用弹簧顶回去——比整块高亮更「跟手」 */
+    private fun pressIcon(index: Int) {
+        if (!Motion.allowed(this)) return
+        val iv = findViewById<ImageView>(iconIds[index])
+        iv.animate().cancel()
+        iv.animate()
+            .scaleX(0.86f)
+            .scaleY(0.86f)
+            .setDuration(Motion.ms(this, 90))
+            .setInterpolator(Motion.STANDARD)
+            .start()
+    }
+
+    private fun releaseIcons() {
+        if (!Motion.allowed(this)) return
+        for (id in iconIds) {
+            val iv = findViewById<ImageView>(id)
+            iv.animate().cancel()
+            iv.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(Motion.ms(this, 240))
+                .setInterpolator(Motion.SPRING)
+                .start()
+        }
     }
 
     private fun paintTabColors(selected: Int) {
@@ -500,6 +641,12 @@ class MainActivity : AppCompatActivity() {
         val colors = CourseColors.assign(this, d.items.map { it.name })
         weekGrid.setData(d, d.week == targetWeekForToday(), colors)
         tvEmpty.visibility = if (d.items.isEmpty()) View.VISIBLE else View.GONE
+        // 按 ← / → 翻周时，整块周表顺着翻页方向轻推入位；启动加载不算翻周
+        if (weekShiftDir != 0) {
+            Motion.slideIn(weekScroll, weekShiftDir * 24f, 280)
+            Motion.reveal(tvWeek, dy = 5f, dur = 200)
+            weekShiftDir = 0
+        }
     }
 
     private fun showDetail(item: CourseItem) {
@@ -687,8 +834,18 @@ class MainActivity : AppCompatActivity() {
         if (d != null) buildToday(d) else refreshToday()
     }
 
-    /** 只画选中那一天的列表和顶部日期 */
+    /**
+     * 2.0：先把这一天的节点全部画出来，画完再统一做错峰入场。
+     * 切「今天 / 明天 / 后天」时课程行会依次浮上来，而不是整块突然替换。
+     */
     private fun renderDayList(d: TimetableData?) {
+        pendingReveal.clear()
+        renderDayListBody(d)
+        Motion.stagger(pendingReveal)
+    }
+
+    /** 只画选中那一天的列表和顶部日期 */
+    private fun renderDayListBody(d: TimetableData?) {
         val date = dateAtOffset(dayOffset)
         val weekday = weekdayOf(date)
         val dateStr = dateStrOf(date)
@@ -821,7 +978,11 @@ class MainActivity : AppCompatActivity() {
         val now = System.currentTimeMillis()
         label.text = if (now in n.startMillis until n.endMillis) "正在上课" else "下一节课"
         val (f, t) = TimetableSpec.span(n.course.startTime, n.course.endTime)
-        name.text = n.course.name
+        // 只有真的换了一门课才浮入；同一节课的刷新不晃
+        if (name.text.toString() != n.course.name) {
+            name.text = n.course.name
+            Motion.reveal(name, dy = 6f, dur = 210)
+        }
         day.text = "${relativeDay(n.date)} · ${Dates.short(n.date)} 周${"一二三四五六日"[weekdayOf(dateAtParse(n.date)) - 1]}"
         time.text = "${n.course.startTime}–${n.course.endTime} · ${TimetableSpec.labelFor(f, t)}"
         time.setTextColor(ThemeUtil.color(this@MainActivity, R.color.text))
@@ -848,6 +1009,8 @@ class MainActivity : AppCompatActivity() {
         val minute = (now / 60000).toInt()
         if (minute != lastProgressMinute) {
             lastProgressMinute = minute
+            // 秒数每秒换字，只在跨分钟时点亮一次：看得出在走，又不闪
+            Motion.pulse(pageToday.findViewById(R.id.tvNextCountdown), low = 0.42f, dur = 260)
             // 跨天只发生在分钟边界，放到这里检查，避免每秒都 new 日期对象做格式化
             val todayStr = dateStrOf(Date())
             if (todayStr != lastTodayDate) {
@@ -1039,6 +1202,8 @@ class MainActivity : AppCompatActivity() {
             }
             bar.addView(tab)
         }
+        // 切今天/明天/后天时，三个胶囊整体轻轻浮一下，和下面的列表错峰呼应
+        Motion.reveal(bar, dy = 5f, dur = 190)
     }
 
     private fun periodCount(items: List<CourseItem>): Int =
@@ -1073,6 +1238,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, (8 * d).toInt(), 0, 0)
         })
         parent.addView(card)
+        pendingReveal.add(card)
     }
 
     /**
@@ -1159,6 +1325,7 @@ class MainActivity : AppCompatActivity() {
         lp.bottomMargin = (6 * resources.displayMetrics.density).toInt()
         tv.layoutParams = lp
         parent.addView(tv)
+        pendingReveal.add(tv)
     }
 
     private fun addRange(
@@ -1220,6 +1387,9 @@ class MainActivity : AppCompatActivity() {
             row.setOnClickListener { showDetail(c) }
         }
         parent.addView(row)
+        pendingReveal.add(row)
+        // 空闲行不可点，就不挂按压反馈，免得多一次点击判定
+        if (c != null) Motion.pressable(row, 0.982f)
     }
 
     private fun shortLoc(loc: String): String {
