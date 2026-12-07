@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chicken003/zqmc-kebiao/releases/latest"><img src="https://img.shields.io/badge/最新版本-v3.0.0-6C5CE7" alt="最新版本" /></a>
+  <a href="https://github.com/chicken003/zqmc-kebiao/releases/latest"><img src="https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.0.0-6C5CE7" alt="最新版本" /></a>
   <a href="https://github.com/chicken003/zqmc-kebiao/actions/workflows/android.yml"><img src="https://github.com/chicken003/zqmc-kebiao/actions/workflows/android.yml/badge.svg" alt="Android CI" /></a>
   <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0+" />
   <img src="https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" />
@@ -404,7 +404,7 @@ keyPassword=******
 ## 致谢与 License
 
 - 原始安卓模板：[Yurizz/school-timetable-bootstrap](https://github.com/Yurizz/school-timetable-bootstrap)
-- 网络请求：[OkHttp](https://square.github.io/okhttp/)
+- 网络请求：[OkHttp](https://github.com/square/okhttp)
 - Android 基础组件：AndroidX / Kotlin Coroutines
 
 本项目使用 [MIT License](LICENSE)。原始模板版权归 **Yurizz（2026）** 所有，相关版权声明已在 LICENSE 中保留。
