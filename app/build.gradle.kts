@@ -19,8 +19,10 @@ android {
         applicationId = "com.zqmc.kebiao"
         minSdk = 24
         targetSdk = 34
-        versionCode = 22
-        versionName = "2.0.0"
+        // 正式版：versionName 重新编号为 1.0.0；versionCode 保持递增（不回到 1），
+        // 这样即使设备上还留着 2.0.0 测试包，也不会因「版本降级」被系统直接拒绝。
+        versionCode = 23
+        versionName = "1.0.0"
     }
 
     signingConfigs {
