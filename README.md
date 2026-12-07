@@ -6,7 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chicken003/zqmc-kebiao/releases/latest"><img src="https://img.shields.io/badge/最新版本-v2.0.0-6C5CE7" alt="最新版本" /></a>
+  <a href="https://github.com/chicken003/zqmc-kebiao/releases/latest"><img src="https://img.shields.io/badge/最新版本-v1.0.0-6C5CE7" alt="最新版本" /></a>
+  <a href="https://github.com/chicken003/zqmc-kebiao/actions/workflows/android.yml"><img src="https://github.com/chicken003/zqmc-kebiao/actions/workflows/android.yml/badge.svg" alt="Android CI" /></a>
   <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0+" />
   <img src="https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT License" /></a>
@@ -32,13 +33,14 @@
 | 适用学校 | 肇庆医学院 |
 | 教务系统 | 正方教务 V9 |
 | 应用类型 | 工具类 · 课表查询 |
-| 当前版本 | **v2.0.0**（versionCode 22） |
-| 安装包大小 | 约 4.5 MB（Debug APK，4,715,944 字节） |
+| 当前版本 | **v1.0.0**（versionCode 23，首个正式版） |
+| 安装包大小 | 约 969 KB（Release APK，991,789 字节） |
 | 开发语言 | Kotlin |
 | 最低系统 | Android 7.0（API 24） |
 | 目标系统 | Android 14（API 34） |
+| 签名 | 项目自有证书 `CN=ZQMC Kebiao`（有效期至 2054 年） |
 | 开源协议 | [MIT](LICENSE)，保留原模板版权声明 |
-| 项目状态 | 个人维护；构建与单元测试通过，未做完整真机回归 |
+| 项目状态 | 个人维护；单元测试、lint 与 CI 构建通过，真机回归仍在补 |
 
 ---
 
@@ -49,8 +51,18 @@
 进入 [**Releases 页面**](https://github.com/chicken003/zqmc-kebiao/releases/latest)，在最新版本的 **Assets** 中下载：
 
 ```text
-肇医课表-2.0.0-debug.apk
+肇医课表-1.0.0-release.apk
 ```
+
+### 从旧版本升级（重要）
+
+**1.0.0 换了正式签名，直接覆盖会报「签名不一致」，必须先卸载旧版。**
+
+1. 先在旧版里把需要的私人备注抄下来——卸载会连同本地课表、备注、提醒设置一起删除。
+2. 卸载 1.7～2.0.0 中的任意旧版本。
+3. 安装正式版，重新登录一次；课表会从教务重新拉回，备注需要手动重填。
+
+从 1.0.0 起签名固定，之后所有版本都能直接覆盖升级，这一步只需要付一次。
 
 ### 手机安装步骤
 
@@ -60,17 +72,33 @@
 4. 登录成功后等待课表同步，进入「近三日」或「本周」查看。
 5. 如果暂时不能登录，但以前同步过课表，可以在登录页选择「先看本地课表（免登录）」。
 
-> 当前发布的是 **Debug 签名安装包**。本次 APK 与此前 1.7～1.9.11 版本使用同一签名，可以直接覆盖安装；不要先卸载，否则应用私有目录里的本地课表、备注和设置也会被删除。
+> 1.0.0 是 **Release 正式包**：`android:debuggable=false`，开启 R8 与资源压缩，体积比内测的 Debug 包小约 79%。若安装时提示「应用未安装」，先确认是否还留着旧签名版本。
 
 ### 文件校验
 
 ```text
-SHA-256: ea444f60b2d047019b8e47a590d04df1df764afc36acc464e874dd158a0f2ed1
+SHA-256（安装包）：47614583f78d50c942b9b5d7be37aaddf04f19f926329c2a7e9e5f196db32a30
+SHA-256（签名证书）：29d38db4486e674517d7eca7485bb1795e2f127bb947070281145f88a4b9ceec
 ```
+
+安装包 SHA-256 可用手机上的文件管理器查看，或用 `apksigner verify --print-certs` 核对证书；证书摘要不一致说明不是本项目发布的文件。
 
 ---
 
 ## 功能介绍
+
+### 这一版（1.0.0）的性质
+
+1.0.0 是**首个正式版**，功能与内测的 2.0.0 完全一致。1.7～2.0.0 都属于内测序列：功能已经跑通，但用的是临时测试签名与可调试的 Debug 包。1.0.0 补齐的是工程与分发：
+
+| 项 | 内测（1.7～2.0.0） | 正式版（1.0.0） |
+|---|---|---|
+| 签名 | Android 默认调试证书 | 项目自有证书 `CN=ZQMC Kebiao`（有效期至 2054 年） |
+| 可调试 | `debuggable=true`，可被 adb 附加调试 | `debuggable=false` |
+| 体积 | 4,715,944 字节 | **991,789 字节**（−79%，R8 代码压缩 + 资源压缩） |
+| 验证方式 | 本地手动编译 | GitHub Actions 自动跑单元测试、lint、Debug / Release 构建 |
+
+代价是这一次要从旧版卸载重装（签名变了）；从 1.0.0 起升级链固定，之后可以一直覆盖升级。
 
 ### 三页结构
 
@@ -80,9 +108,9 @@ SHA-256: ea444f60b2d047019b8e47a590d04df1df764afc36acc464e874dd158a0f2ed1
 | **本周** | 左侧固定节次列，右侧显示周一至周日；同课同色，支持周次切换、刷新、课程详情和右上角「＋」手动加课 |
 | **我的** | 姓名、学号、班级、专业、学院、年级；外观、小组件、系统日历、本地缓存与账号管理 |
 
-### 界面动效（2.0）
+### 界面动效（1.0）
 
-2.0 没有换设计，只把「切换」这件事做顺了：原来页面、列表、周表都是瞬间替换，眼睛要重新找位置；现在每一次切换都有方向感。
+1.0 没有换设计，只把「切换」这件事做顺了：原来页面、列表、周表都是瞬间替换，眼睛要重新找位置；现在每一次切换都有方向感。这套动效在内测 2.0.0 里首次加入，正式版原样保留。
 
 | 位置 | 动效 | 时长 |
 |---|---|---|
@@ -192,7 +220,7 @@ SHA-256: ea444f60b2d047019b8e47a590d04df1df764afc36acc464e874dd158a0f2ed1
 1. 回到手机桌面，长按空白区域。
 2. 进入「小部件 / 桌面小组件」。
 3. 点开「肇医课表」，里面有三个条目：`下一节课与今日课程 2×2`、`今日课程一览 4×2`、`整日课表与下一节课 4×4`，按需要挑一个拖到桌面。
-4. 小米 / 红米（MIUI、HyperOS）：如果列表里还是只有一条 2×2，说明桌面缓存了旧信息——先在桌面上删掉旧组件，覆盖安装 2.0.0，再重启桌面。
+4. 小米 / 红米（MIUI、HyperOS）：如果列表里还是只有一条 2×2，说明桌面缓存了旧信息——先在桌面上删掉旧组件，再安装 1.0.0（从内测版升级要先卸载），最后重启桌面。
 5. 若长期不刷新，在系统设置中允许 App 后台运行；具体入口因手机品牌而异。
 
 ### 导入系统日历
@@ -221,7 +249,9 @@ SHA-256: ea444f60b2d047019b8e47a590d04df1df764afc36acc464e874dd158a0f2ed1
 | 日程与提醒 | CalendarContract / AlarmManager / Notification |
 | 桌面组件 | AppWidget + RemoteViews |
 | 测试 | JUnit 4，解析与日期逻辑单元测试 |
-| 打包 | Debug 可直接运行；Release 支持 R8 混淆与资源压缩 |
+| 签名与分发 | 项目自有 Release 证书 `CN=ZQMC Kebiao`；`keystore.properties` 与 `.jks` 不入库 |
+| 持续集成 | GitHub Actions：单元测试 / lint / Debug 与 Release 构建，可选注入签名 Secrets |
+| 打包 | Debug 可直接运行；Release 开启 R8 代码压缩、资源压缩与 `lintVitalRelease` |
 
 ---
 
@@ -282,7 +312,7 @@ cd zqmc-kebiao
 
 也可以直接用 Android Studio 打开项目根目录。
 
-> 仓库不含二进制的 `gradle/wrapper/gradle-wrapper.jar`。Android Studio 会按 `gradle-wrapper.properties` 自动下载 Gradle 8.7，打开即可编译；要用命令行 `./gradlew`，先本机安装 Gradle 8.7，在项目根目录执行一次 `gradle wrapper --gradle-version 8.7` 生成该 jar。
+> 仓库不含二进制的 `gradle/wrapper/gradle-wrapper.jar`（不提交二进制是仓库的约定）。Android Studio 会按 `gradle-wrapper.properties` 自动下载 Gradle 8.7，打开即可编译；命令行请先执行一次 `gradle wrapper --gradle-version 8.7` 生成该 jar，或直接用本机已安装的 `gradle` 命令构建。CI 就是用 `gradle` 命令跑通的，见 `.github/workflows/android.yml`。
 
 ### 2. 配置 SDK 路径
 
@@ -361,7 +391,9 @@ keyPassword=******
 
 ```text
 .
-├── .github/ISSUE_TEMPLATE       # Bug 反馈模板
+├── .github
+│   ├── ISSUE_TEMPLATE           # Bug 反馈 / 功能建议模板
+│   └── workflows/android.yml    # CI：单元测试、lint、Debug / Release 构建
 ├── app
 │   ├── build.gradle.kts         # 版本、签名、R8 与依赖配置
 │   ├── proguard-rules.pro
@@ -373,6 +405,7 @@ keyPassword=******
 │       │   │   ├── ProfileParser.kt       # 正方个人信息页解析
 │       │   │   ├── SchoolConfig.kt        # 学校名称、域名与认证方式
 │       │   │   ├── Models.kt              # 课程、学期、个人资料等模型
+│       │   │   ├── Motion.kt              # 动效统一入口：曲线、时长、错峰与按压
 │       │   │   ├── Store.kt               # Cookie、缓存与 Keystore 密码
 │       │   │   ├── MainActivity.kt        # 近三日 / 本周 / 我的
 │       │   │   ├── LoginActivity.kt       # 登录与免登录本地课表入口
@@ -401,6 +434,8 @@ keyPassword=******
 ├── gradle.properties
 ├── gradlew / gradlew.bat
 ├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
 ├── LICENSE
 └── README.md
 ```
@@ -421,10 +456,14 @@ keyPassword=******
 - [x] 手动加课、调课与换教室
 - [x] 浅色 / 深色主题
 - [x] 个人信息解析与缺失重试
+- [x] 界面动效统一入口（`Motion.kt`）
 - [x] Debug / Release 构建和本地单元测试
+- [x] 正式签名与固定升级链
+- [x] GitHub Actions 持续集成（单测 / lint / 构建）
+- [x] 贡献指南与安全说明
 - [ ] 补充最新版本、完全脱敏的界面截图
+- [x] 纳入妥善保管的固定 Release 签名
 - [ ] 更多安卓机型的通知、小组件与后台运行回归
-- [ ] 长期发版时改用妥善保管的固定 Release 签名
 
 本项目不为了「功能数量」继续堆入口；优先保证课表看得懂、数据可信、常用操作能完成。
 
@@ -450,7 +489,7 @@ keyPassword=******
 
 ### Q5：为什么「我的」里班级等资料是「—」？
 
-1.9.1 起已更换个人信息解析方式，并增加备用接口。2.0.0 若仍有个别字段为空，可点击页面提示重新抓取；仍失败时，请提供**脱敏后的页面截图和版本号**，不要提交完整个人资料或账号密码。
+1.9.1 起已更换个人信息解析方式，并增加备用接口。1.0.0 若仍有个别字段为空，可点击页面提示重新抓取；仍失败时，请提供**脱敏后的页面截图和版本号**，不要提交完整个人资料或账号密码。
 
 ### Q6：断网后还能看吗？
 
@@ -468,7 +507,7 @@ keyPassword=******
 
 1.9.9 起在 MIUI / HyperOS 的小部件列表里会看到三个条目：2×2（极简）、4×2（左右分栏）、4×4（完整课表）。MIUI 不按「可缩放」生成尺寸，只按注册条目列，所以只加一条就会只看到一个尺寸。
 
-如果装完仍只有一条 2×2，是桌面缓存了安装前的组件信息：删掉桌面上的旧组件 → 覆盖安装 2.0.0 → 重启一次桌面或手机，再打开小部件列表就会变成三条。
+如果装完仍只有一条 2×2，是桌面缓存了安装前的组件信息：删掉桌面上的旧组件 → 安装 1.0.0 → 重启一次桌面或手机，再打开小部件列表就会变成三条。
 
 先打开 App 确认本地课表存在，再点小组件刷新或重新添加组件。如果仍长期不刷新，检查后台运行与自启动权限。跨天、重启和部分桌面的刷新行为需要具体机型实测。
 
@@ -480,9 +519,28 @@ keyPassword=******
 
 当前只适配肇庆医学院正方教务 V9。其他学校即使也使用正方系统，域名、登录字段、页面结构和课表格式也可能不同，不能保证只改地址就能运行。
 
-### Q12：为什么换电脑编译后不能覆盖安装？
+### Q12：为什么换了签名？以后还会再让我卸载一次吗？
 
-Android 用签名判断升级关系。不同电脑自动生成的 Debug 签名通常不同，所以 APK 不能互相覆盖。长期发版应固定并妥善备份同一个签名文件，不要把私钥上传到公开仓库。
+1.7～2.0.0 用的是 Android 自动生成的调试证书，那是临时身份：换台电脑编译就换一个签名，谁也保证不了长期升级。1.0.0 换成了项目自有证书（`CN=ZQMC Kebiao`，有效期至 2054 年），这一次只能卸载重装；**从 1.0.0 起签名固定，以后所有版本都能直接覆盖升级**。
+
+验证是不是本项目发的包：`apksigner verify --print-certs`，证书 SHA-256 应为 `29d38db4…a4b9ceec`；或在系统「设置 → 应用信息 → 应用签名」里核对。签名对不上，说明包被替换过，不要安装。
+
+---
+
+## 界面截图
+
+当前还没有把正式版截图放进 README，原因有两条：早期截图属于内测界面，会误导；带真实姓名、学号、班级的截图不能公开。
+
+接下来会按 `docs/screenshots/README.md` 的规范补上这几张：
+
+| 文件名 | 内容 |
+|---|---|
+| `today.png` | 近三日：下一节课、倒计时与今日课程 |
+| `week.png` | 本周课表 |
+| `profile.png` | 我的（姓名、学号、班级全部脱敏） |
+| `widget.png` | 桌面小组件 |
+
+要求：统一分辨率、PNG、课程数据不含真实班级信息、个人资料打码或替换为演示数据。补好后会直接在本段展示缩略图。
 
 ---
 
@@ -491,7 +549,7 @@ Android 用签名判断升级关系。不同电脑自动生成的 Debug 签名�
 | 入口 | 用途 |
 |---|---|
 | [提交 Bug](https://github.com/chicken003/zqmc-kebiao/issues/new?template=bug_report.yml) | 按模板填写版本、机型、复现步骤和脱敏截图 |
-| [功能建议](https://github.com/chicken003/zqmc-kebiao/issues/new) | 说明遇到的实际场景，以及为什么需要该功能 |
+| [功能建议](https://github.com/chicken003/zqmc-kebiao/issues/new?template=feature_request.yml) | 说明遇到的实际场景，以及为什么需要该功能 |
 | [下载最新版](https://github.com/chicken003/zqmc-kebiao/releases/latest) | 获取 APK、更新记录和源码压缩包 |
 | [查看更新记录](CHANGELOG.md) | 查看各版本改动 |
 
