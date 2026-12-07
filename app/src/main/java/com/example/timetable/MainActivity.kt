@@ -836,13 +836,6 @@ class MainActivity : AppCompatActivity() {
         runCatching { SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).parse(dateStr) }.getOrNull() ?: Date()
 
     private fun tickCountdown() {
-        val todayStr = dateStrOf(Date())
-        if (todayStr != lastTodayDate) {
-            lastTodayDate = todayStr
-            dayOffset = 0
-            refreshToday()
-            return
-        }
         val n = nextOccurrence ?: return
         val now = System.currentTimeMillis()
         if (now >= n.endMillis) {
@@ -855,6 +848,14 @@ class MainActivity : AppCompatActivity() {
         val minute = (now / 60000).toInt()
         if (minute != lastProgressMinute) {
             lastProgressMinute = minute
+            // 跨天只发生在分钟边界，放到这里检查，避免每秒都 new 日期对象做格式化
+            val todayStr = dateStrOf(Date())
+            if (todayStr != lastTodayDate) {
+                lastTodayDate = todayStr
+                dayOffset = 0
+                refreshToday()
+                return
+            }
             updateTodayProgress()
         }
     }
