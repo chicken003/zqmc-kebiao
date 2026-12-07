@@ -17,7 +17,7 @@
 
 <p align="center">
   <img src="Screenshot_2026-12-07-10-59-51-053_com.zqmc.kebiao-edit.png" width="250" alt="近三日：下一节课与今日课程" />
-  <img src="Screenshot_2026-12-07-10-59-07-819_com.zqmc.kebiao-edit.png" width="250" alt="本周课表" />
+  <img src="1796612971760.png" width="250" alt="本周课表" />
   <img src="Screenshot_2026-12-07-10-22-44-684_com.zqmc.kebiao-edit.png" width="250" alt="登录页" />
 </p>
 
