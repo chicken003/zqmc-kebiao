@@ -31,7 +31,11 @@
   </a>
 </p>
 
-<p align="center"><sub>安卓 7.0 以上　·　安装包约 1 MB　·　不用注册，不用翻墙，不收集你的课表</sub></p>
+<h2 align="center">
+  <a href="https://github.com/chicken003/zqmc-kebiao/releases/latest">⬇ 点这里下载 肇医课表 3.0.0（安卓 APK · 约 1 MB）</a>
+</h2>
+
+<p align="center"><sub>安卓 7.0 以上　·　不用注册，不用翻墙，不收集你的课表</sub></p>
 
 ---
 
