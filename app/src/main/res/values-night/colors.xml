@@ -24,6 +24,8 @@
     <color name="glass_stroke">#26FFFFFF</color>
     <color name="glass_indicator">#1AFFFFFF</color>
     <color name="glass_indicator_stroke">#20FFFFFF</color>
+    <color name="glass_sheen">#1FFFFFFF</color>
+    <color name="glass_sheen_zero">#00FFFFFF</color>
 
     <color name="course_cell_text">#EDEAF7</color>
     <color name="course_cell_sub">#A9A4C4</color>
