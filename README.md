@@ -15,6 +15,14 @@
 
 > **非官方项目**：本应用与肇庆医学院官方无关，仅用于个人课表查询与 Android 技术学习。
 
+<p align="center">
+  <img src="Screenshot_2026-12-07-10-22-13-167_com.zqmc.kebiao-edit.png" width="250" alt="近三日：下一节课与今日课程" />
+  <img src="Screenshot_2026-12-07-10-22-01-578_com.zqmc.kebiao-edit.png" width="250" alt="本周课表" />
+  <img src="Screenshot_2026-12-07-10-22-44-684_com.zqmc.kebiao-edit.png" width="250" alt="登录页" />
+</p>
+
+<p align="center"><em>近三日 &nbsp;·&nbsp; 本周 &nbsp;·&nbsp; 登录　|　3.0.0 实机截图（小米 / HyperOS，浅色主题）</em></p>
+
 ---
 
 ## 项目简介
@@ -524,26 +532,6 @@ keyPassword=******
 1.7～2.0.0 用的是 Android 自动生成的调试证书，那是临时身份：换台电脑编译就换一个签名，谁也保证不了长期升级。3.0.0 换成了项目自有证书（`CN=ZQMC Kebiao`，有效期至 2054 年），这一次只能卸载重装；**从 3.0.0 起签名固定，以后所有版本都能直接覆盖升级**。
 
 验证是不是本项目发的包：`apksigner verify --print-certs`，证书 SHA-256 应为 `29d38db4…a4b9ceec`；或在系统「设置 → 应用信息 → 应用签名」里核对。签名对不上，说明包被替换过，不要安装。
-
----
-
-## 界面截图
-
-3.0.0 正式版实机截图（小米 / HyperOS，浅色主题）。画面中不含姓名、学号、班级，登录页的学号与密码框为空。
-
-<p align="center">
-  <img src="Screenshot_2026-12-07-10-22-13-167_com.zqmc.kebiao-edit.png" width="250" alt="近三日：下一节课与今日课程" />
-  <img src="Screenshot_2026-12-07-10-22-01-578_com.zqmc.kebiao-edit.png" width="250" alt="本周课表" />
-  <img src="Screenshot_2026-12-07-10-22-44-684_com.zqmc.kebiao-edit.png" width="250" alt="登录页" />
-</p>
-
-| 图 | 内容 |
-|---|---|
-| 近三日 | 下一节课卡片、今日进度、明天摘要与当日课程列表；正在上课时显示「进行中 · 还剩 …」 |
-| 本周 | 第 14 周课表，Canvas 自绘、同课同色，左侧固定节次列，顶部可切换周次 |
-| 登录 | 学号 + 教务密码 + 验证码；未登录也能「先看本地课表（免登录）」 |
-
-还差两张：`我的`页与桌面小组件，补齐后会加在这里。拍摄规范见 `docs/screenshots/README.md`。
 
 ---
 
