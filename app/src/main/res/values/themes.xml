@@ -7,5 +7,14 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
         <item name="android:windowActionModeOverlay">true</item>
+        <!-- 2.0：统一 Activity 转场，淡入上浮进来、淡出带出去，不再用系统的整屏横推 -->
+        <item name="android:windowAnimationStyle">@style/Anim.SchoolKb</item>
+    </style>
+
+    <style name="Anim.SchoolKb" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/activity_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/activity_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/activity_back_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/activity_back_out</item>
     </style>
 </resources>
