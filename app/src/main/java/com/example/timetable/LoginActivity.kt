@@ -3,9 +3,11 @@ package com.example.timetable
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -66,6 +68,21 @@ class LoginActivity : AppCompatActivity() {
 
         imgCaptcha.setOnClickListener { refreshCaptcha(true) }
         btnLogin.setOnClickListener { doLogin() }
+
+        enterWithMotion()
+    }
+
+    /** 2.0：标题、表单卡、记住我、登录按钮按 40ms 间隔依次浮入，打开就有「在动」的感觉 */
+    private fun enterWithMotion() {
+        val content = findViewById<ViewGroup>(android.R.id.content) ?: return
+        val scroll = content.getChildAt(0) as? ViewGroup ?: return
+        val col = scroll.getChildAt(0) as? LinearLayout ?: return
+        val views = ArrayList<View>(col.childCount)
+        for (i in 0 until col.childCount) {
+            val v = col.getChildAt(i)
+            if (v.visibility == View.VISIBLE) views.add(v)
+        }
+        Motion.stagger(views, step = 40, dy = 16f, dur = 260, maxDelay = 300)
     }
 
     private fun refreshCaptcha(clearInput: Boolean) {
@@ -75,7 +92,7 @@ class LoginActivity : AppCompatActivity() {
             runOnUiThread {
                 if (bmp != null) {
                     imgCaptcha.setImageBitmap(bmp)
-                    imgCaptcha.alpha = 1f
+                    Motion.reveal(imgCaptcha, dy = 0f, dur = 180)
                 } else {
                     imgCaptcha.setImageDrawable(null)
                     toast("验证码加载失败，点图片重试")
