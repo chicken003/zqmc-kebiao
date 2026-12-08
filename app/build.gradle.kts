@@ -21,8 +21,8 @@ android {
         targetSdk = 34
         // 正式版：versionName 重新编号为 3.0.0；versionCode 保持递增（不回到 1），
         // 这样即使设备上还留着 2.0.0 测试包，也不会因「版本降级」被系统直接拒绝。
-        versionCode = 24
-        versionName = "3.0.0"
+        versionCode = 25
+        versionName = "3.0.1"
     }
 
     signingConfigs {

@@ -48,12 +48,17 @@ object NextClass {
     class Snapshot(
         val next: Occurrence?,
         val today: List<Occurrence>?,
-        val tomorrow: List<Occurrence>?
+        val tomorrow: List<Occurrence>?,
+        /** 从明天起第一个「有课」的日子；今天已上完或今天没课时，首页和小组件用它 */
+        val nextDay: DayPlan?
     )
+
+    /** 某一天的全部课程，外加是第几天（1 = 明天）。 */
+    class DayPlan(val offset: Int, val date: String, val week: Int, val list: List<Occurrence>)
 
     fun snapshot(ctx: Context): Snapshot {
         val api = TimetableApi(ctx.applicationContext)
-        val meta = api.cachedMeta() ?: return Snapshot(null, null, null)
+        val meta = api.cachedMeta() ?: return Snapshot(null, null, null, null)
         val now = System.currentTimeMillis()
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
         val cal = Calendar.getInstance()
@@ -90,7 +95,41 @@ object NextClass {
             next = occs.firstOrNull { it.endMillis > now }
             if (next != null) break
         }
-        return Snapshot(next, dayOccurrences(0), dayOccurrences(1))
+
+        var nextDay: DayPlan? = null
+        for (offset in 1..13) {
+            val occs = dayOccurrences(offset) ?: break
+            if (occs.isNotEmpty()) {
+                cal.time = Date(now)
+                cal.add(Calendar.DAY_OF_YEAR, offset)
+                nextDay = DayPlan(offset, fmt.format(cal.time), occs.first().week, occs)
+                break
+            }
+        }
+
+        return Snapshot(next, dayOccurrences(0), dayOccurrences(1), nextDay)
+    }
+
+    /** 列表标题：1 = 明日课程，2 = 后天课程，更远显示「M月D日 · 周X 课程」 */
+    fun dayHead(offset: Int, date: String): String = when (offset) {
+        1 -> "明日课程"
+        2 -> "后天课程"
+        else -> "${relativeDay(date)} · ${weekdayLabel(date)}"
+    }
+
+    /**
+     * 首页近三日默认停在第一天有课的日子：
+     * 今天还有没上完的课就停在今天，否则找明天、后天；三天都没课才回到今天。
+     */
+    fun bestStartOffset(ctx: Context): Int {
+        val now = System.currentTimeMillis()
+        val today = day(ctx, 0)
+        if (today != null && today.any { it.endMillis > now }) return 0
+        for (offset in 1..2) {
+            val list = day(ctx, offset) ?: continue
+            if (list.isNotEmpty()) return offset
+        }
+        return 0
     }
 
     /** 未来 N 天内的所有课程，用于统一提醒；缓存缺失的周直接跳过。 */

@@ -21,7 +21,9 @@ object WidgetCommon {
         val tomorrow: List<Occurrence>?,
         val list: List<Occurrence>,
         val head: String,
-        val now: Long
+        val now: Long,
+        /** 列表不是「今天」时为那天的日期（yyyy-MM-dd），今天为 null */
+        val dayDate: String? = null
     )
 
     fun snap(ctx: Context): Snap {
@@ -29,19 +31,32 @@ object WidgetCommon {
         val next = s.next
         val today = s.today
         val tomorrow = s.tomorrow
+        val now = System.currentTimeMillis()
+        val todayRemaining = today?.any { it.endMillis > now } == true
+
         val list: List<Occurrence>
         val head: String
-        if (!today.isNullOrEmpty()) {
-            list = today
-            head = "今日课程"
-        } else if (!tomorrow.isNullOrEmpty()) {
-            list = tomorrow
-            head = "明日课程"
-        } else {
-            list = emptyList()
-            head = "今日课程"
+        val dayDate: String?
+        when {
+            // 今天还有没上完的课：照常显示今天
+            !today.isNullOrEmpty() && todayRemaining -> {
+                list = today
+                head = "今日课程"
+                dayDate = null
+            }
+            // 今天已上完 / 今天没课：往后找第一个有课的日子
+            s.nextDay != null -> {
+                list = s.nextDay.list
+                head = NextClass.dayHead(s.nextDay.offset, s.nextDay.date)
+                dayDate = s.nextDay.date
+            }
+            else -> {
+                list = emptyList()
+                head = if (today == null) "本地缓存未加载" else "近期没有课"
+                dayDate = null
+            }
         }
-        return Snap(next, today, tomorrow, list, head, System.currentTimeMillis())
+        return Snap(next, today, tomorrow, list, head, now, dayDate)
     }
 
     fun bindClicks(ctx: Context, views: RemoteViews, rootId: Int, refreshId: Int, cls: Class<*>) {
