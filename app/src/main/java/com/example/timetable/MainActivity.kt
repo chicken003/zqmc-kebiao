@@ -175,12 +175,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 恢复旋转/重建前的页面状态，避免回到默认页
-        savedInstanceState?.let { st ->
+        if (savedInstanceState != null) {
+            val st = savedInstanceState
             currentTab = st.getInt("tab", 0)
             dayOffset = st.getInt("dayOffset", 0)
             userPickedWeek = st.getBoolean("userPickedWeek", false)
             if (userPickedWeek) week = st.getInt("week", week)
             offlineMode = st.getBoolean("offline", false)
+        } else {
+            // 首次进入：今天已经上完或今天没课时，直接停在下一个有课日
+            dayOffset = NextClass.bestStartOffset(this)
         }
 
         if (!api.hasSession()) {
@@ -1285,7 +1289,7 @@ class MainActivity : AppCompatActivity() {
             var error: String? = null
             var attempt = 0
 
-            // 只准备“本周 + 下周”，足够覆盖下一节课和近三日，不扫整个学期
+            // 只准备"本周 + 下周"，足够覆盖下一节课和近三日，不扫整个学期
             while (attempt < 3) {
                 val current = weekFor(dateAtOffset(0))
                 val next = (current + 1).coerceAtMost(m.maxWeek)
@@ -1426,17 +1430,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun enableReminder(bell: ImageView, c: CourseItem, date: String, key: String) {
+    private data class PendingReminder(
+        val bell: ImageView?,
+        val course: CourseItem,
+        val date: String,
+        val key: String
+    )
+
+    /** 正在等通知权限的那次铃铛点击；拿到权限后自动补上，不用再点一次 */
+    private var pendingReminder: PendingReminder? = null
+
+    private fun enableReminder(bell: ImageView?, c: CourseItem, date: String, key: String) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
+            pendingReminder = PendingReminder(bell, c, date, key)
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
-            toast("请先允许通知，然后再点一次铃铛")
+            toast("请先允许通知，允许后会自动开好提醒")
             return
         }
         var lead = ReminderPrefs.leadFor(this, c.name)
         if (lead < 0) {
-            // 旧版本曾把这门课设为“不提醒”，而那个设置入口已移除；
+            // 旧版本曾把这门课设为"不提醒"，而那个设置入口已移除；
             // 这里自动恢复为跟随默认提前时间，避免铃铛永远点不开。
             ReminderPrefs.setCourseLead(this, c.name, -2)
             lead = ReminderPrefs.leadFor(this, c.name)
@@ -1452,9 +1467,33 @@ class MainActivity : AppCompatActivity() {
             if (lead == 0) "马上上课：${c.name}" else "$lead 分钟后上课：${c.name}",
             "${c.startTime} 在 ${c.location}，老师：${c.teacher}"
         )
-        bell.setImageResource(R.drawable.ic_bell_on)
-        bell.setColorFilter(ThemeUtil.color(this, R.color.bell_on))
+        bell?.setImageResource(R.drawable.ic_bell_on)
+        bell?.setColorFilter(ThemeUtil.color(this, R.color.bell_on))
         toast("已设置：${ReminderPrefs.label(lead)}")
+        // 精确闹钟权限没给时，提醒只能按"大概时间"投递，提示一次免得以为没生效
+        if (Build.VERSION.SDK_INT >= 31) {
+            val am = getSystemService(android.app.AlarmManager::class.java)
+            if (am != null && !am.canScheduleExactAlarms()) {
+                toast("建议开启「闹钟和提醒」权限，否则提醒可能不准点")
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != 1001) return
+        val p = pendingReminder ?: return
+        pendingReminder = null
+        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            // 刚拿到通知权限，直接把刚才点的那节课排好，不用用户再点一次
+            enableReminder(p.bell, p.course, p.date, p.key)
+        } else {
+            toast("没有通知权限，提醒弹不出来；去系统设置里打开后再点铃铛")
+        }
     }
 
     private fun triggerTime(date: String, start: String, leadMinutes: Int): Long? {
