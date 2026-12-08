@@ -145,7 +145,7 @@ class WidgetBigProvider : AppWidgetProvider() {
             }
         }
         if (s.list.isEmpty() && s.today != null) {
-            views.setTextViewText(ROW_IDS[0], if (s.today.isEmpty() && s.tomorrow.isNullOrEmpty()) "这两天都没课" else "今天没有课")
+            views.setTextViewText(ROW_IDS[0], "未来两周都没有课")
             views.setTextColor(ROW_IDS[0], faint)
             views.setViewVisibility(ROW_IDS[0], View.VISIBLE)
             views.setViewVisibility(ROOM_IDS[0], View.GONE)

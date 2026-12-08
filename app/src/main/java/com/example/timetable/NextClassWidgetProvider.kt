@@ -17,7 +17,7 @@ import androidx.core.content.ContextCompat
  * 桌面小组件：
  * - 固定 2×2，只显示课程：隐藏时间、教室、教师和小标题，只留「第X节 + 课程名」；
  * - 上半部分：最近的一节课（大字）；
- * - 下半部分：课程列表。有课时显示今天，今天没课（假日 / 调休）自动显示明天；
+ * - 下半部分：课程列表。今天还有课就看今天，今天上完或今天没课就看下一个有课日；
  * - 只使用桌面支持的静态控件，不依赖列表/翻页等集合控件，避免部分桌面加载失败；
  * - 读取失败/没有缓存时，小组件内会直接显示异常原因，不再是一块空白。
  */
@@ -165,18 +165,16 @@ class NextClassWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.tvWidgetPlace, View.GONE)
             }
 
-            // ---------- 课程列表：今天有课看今天，今天没课（假日 / 调休）看明天 ----------
-            val list: List<Occurrence>
-            val head: String
-            if (!today.isNullOrEmpty()) {
+            // ---------- 课程列表：今天还有课就看今天，今天上完/没课就看下一个有课日 ----------
+            var list: List<Occurrence> = emptyList()
+            var head = "近期没有课"
+            val todayRemaining = today?.any { it.endMillis > now } == true
+            if (!today.isNullOrEmpty() && todayRemaining) {
                 list = today
                 head = "今日课程"
-            } else if (!tomorrow.isNullOrEmpty()) {
-                list = tomorrow
-                head = "明日课程"
-            } else {
-                list = emptyList()
-                head = "今日课程"
+            } else if (s.nextDay != null) {
+                list = s.nextDay.list
+                head = NextClass.dayHead(s.nextDay.offset, s.nextDay.date)
             }
 
             views.setTextViewText(

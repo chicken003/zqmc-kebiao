@@ -101,7 +101,7 @@ class WidgetWideProvider : AppWidgetProvider() {
             }
         }
 
-        // 右栏：今天的课（今天没课则为明天）
+        // 右栏：今天还有课就看今天，今天上完或没课就看下一个有课日
         views.setTextViewText(R.id.tvWideHead, if (s.today == null) "本地缓存未加载" else s.head)
         views.setTextViewTextSize(R.id.tvWidgetName, TypedValue.COMPLEX_UNIT_SP, 18f)
 
@@ -127,7 +127,7 @@ class WidgetWideProvider : AppWidgetProvider() {
             }
         }
         if (s.list.isEmpty() && s.today != null) {
-            views.setTextViewText(ROW_IDS[0], if (s.today.isEmpty() && s.tomorrow.isNullOrEmpty()) "这两天都没课" else "今天没有课")
+            views.setTextViewText(ROW_IDS[0], "未来两周都没有课")
             views.setTextColor(ROW_IDS[0], faint)
             views.setViewVisibility(ROW_IDS[0], View.VISIBLE)
         }
