@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chicken003/zqmc-kebiao/releases/latest"><img src="https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.0.0-6C5CE7" alt="最新版本" /></a>
+  <a href="https://github.com/chicken003/zqmc-kebiao/releases/latest"><img src="https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v3.0.1-6C5CE7" alt="最新版本" /></a>
   <a href="https://github.com/chicken003/zqmc-kebiao/actions/workflows/android.yml"><img src="https://github.com/chicken003/zqmc-kebiao/actions/workflows/android.yml/badge.svg" alt="Android CI" /></a>
   <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0+" />
   <img src="https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" />
@@ -26,13 +26,13 @@
 <br/>
 
 <p align="center">
-  <a href="https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.0.apk">
-    <img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-%E8%82%87%E5%8C%BB%E8%AF%BE%E8%A1%A8%203.0.0-6C5CE7?style=for-the-badge&logo=android&logoColor=white" height="54" alt="下载肇医课表 3.0.0" />
+  <a href="https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.1.apk">
+    <img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-%E8%82%87%E5%8C%BB%E8%AF%BE%E8%A1%A8%203.0.1-6C5CE7?style=for-the-badge&logo=android&logoColor=white" height="54" alt="下载肇医课表 3.0.1" />
   </a>
 </p>
 
 <h2 align="center">
-  <a href="https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.0.apk">⬇ 点这里下载 肇医课表 3.0.0（安卓 APK · 约 1 MB）</a>
+  <a href="https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.1.apk">⬇ 点这里下载 肇医课表 3.0.1（安卓 APK · 约 1 MB）</a>
 </h2>
 
 <p align="center"><sub>安卓 7.0 以上　·　不用注册，不用翻墙，不收集你的课表</sub></p>
@@ -41,7 +41,7 @@
 
 ## 三步装到手机上
 
-1. **下载**：点上面那个紫色的「下载」按钮，或者下面那行大字的链接，浏览器会直接开始下载 `zqmc-kebiao-3.0.0.apk`。
+1. **下载**：点上面那个紫色的「下载」按钮，或者下面那行大字的链接，浏览器会直接开始下载 `zqmc-kebiao-3.0.1.apk`。
 2. **安装**：在手机的文件管理里找到这个 apk，点它安装。如果系统提示「未知来源应用」，允许这一次即可。
 3. **登录**：打开 App，输入**自己的学号、教务系统密码、图片验证码**，等课表同步完成。以后打开就直接是课表。
 
@@ -67,7 +67,7 @@
 
 | 页面 | 里面有什么 |
 |---|---|
-| **近三日** | 下一节课卡片 + 今日已完成进度 + 明天摘要 + 今天 / 明天 / 后天切换 |
+| **近三日** | 下一节课卡片 + 今日已完成进度 + 明天摘要 + 今天 / 明天 / 后天切换（默认停在第一个还有课的日子） |
 | **本周** | 周一到周日的课表格子，可翻周、点开看详情、右上角「＋」手动加课 |
 | **我的** | 姓名学号班级等资料；外观主题、桌面小组件、导入日历、清缓存、清账号密码、关于、退出登录 |
 
@@ -139,8 +139,8 @@
 | 项目名称 | 肇医课表（ZQMC Kebiao） |
 | 适用学校 | 肇庆医学院 |
 | 教务系统 | 正方教务 V9 |
-| 当前版本 | **v3.0.0**（versionCode 24，第一个正式版） |
-| 安装包大小 | 约 969 KB（991,785 字节） |
+| 当前版本 | **v3.0.1**（versionCode 25） |
+| 安装包大小 | 约 970 KB（992,689 字节） |
 | 开发语言 | Kotlin |
 | 最低系统 | Android 7.0（API 24） |
 | 目标系统 | Android 14（API 34） |
@@ -162,7 +162,7 @@
 | 今日课程一览 | 4×2 | 左边下一节课（节次、起止时间、相对日），右边当天 4 节课 |
 | 整日课表与下一节课 | 4×4 | 顶部「今日/明日 + 第几周 + 共几节」，下面 8 行：节次 / 课程名 / 教室 |
 
-三种尺寸共用同一套视觉：同一张卡片底色、同一组文字颜色、同一套字号阶梯。今天没课（周末、节假日、调休）时自动改成显示明天的课程，标题也变成「明日课程」。数据全部来自本地缓存，小组件不访问学校接口。
+三种尺寸共用同一套视觉：同一张卡片底色、同一组文字颜色、同一套字号阶梯。今天课上完或者今天没课时，自动改成显示**下一个有课日**的课程，标题相应变成「明日课程 / 后天课程 / 日期 · 周X」。数据全部来自本地缓存，小组件不访问学校接口。
 
 ### 系统日历
 
@@ -371,7 +371,7 @@ keyPassword=******
 |---|---|
 | [提交 Bug](https://github.com/chicken003/zqmc-kebiao/issues/new?template=bug_report.yml) | 按模板填版本、机型、复现步骤和脱敏截图 |
 | [功能建议](https://github.com/chicken003/zqmc-kebiao/issues/new?template=feature_request.yml) | 说清楚遇到什么场景、为什么需要 |
-| [下载 APK](https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.0.apk) | 直接下安装包（991 KB，安卓 7.0 以上） |
+| [下载 APK](https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.1.apk) | 直接下安装包（992 KB，安卓 7.0 以上） |
 | [查看更新记录](https://github.com/chicken003/zqmc-kebiao/releases/latest) | 各版本改了什么、附源码包 |
 
 提问题时请不要公开姓名、学号、密码、Cookie、验证码里的会话信息或完整个人信息页。截图先打码，日志只留跟问题直接相关的部分。
@@ -406,6 +406,5 @@ keyPassword=******
 - 原始安卓模板：[Yurizz/school-timetable-bootstrap](https://github.com/Yurizz/school-timetable-bootstrap)
 - 网络请求：[OkHttp](https://github.com/square/okhttp)
 - Android 基础组件：AndroidX / Kotlin Coroutines
-- 作者微信：bugeling / 13512710478
 
 本项目使用 [MIT License](LICENSE)。原始模板版权归 **Yurizz（2026）** 所有，相关版权声明已在 LICENSE 中保留。
