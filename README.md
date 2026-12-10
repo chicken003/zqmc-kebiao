@@ -37,11 +37,13 @@
 
 <p align="center"><sub>安卓 7.0 以上　·　不用注册，不用翻墙，不收集你的课表</sub></p>
 
+<p align="center"><sub>GitHub 下载不动？用<a href="https://cdn.jsdelivr.net/gh/chicken003/zqmc-kebiao@main/zqmc-kebiao-3.0.1.apk">国内加速链接</a>（同一个安装包，走 CDN）</sub></p>
+
 ---
 
 ## 三步装到手机上
 
-1. **下载**：点上面那个紫色的「下载」按钮，或者下面那行大字的链接，浏览器会直接开始下载 `zqmc-kebiao-3.0.1.apk`。
+1. **下载**：点上面那个紫色的「下载」按钮，或者那行大字的链接，浏览器会直接开始下载 `zqmc-kebiao-3.0.1.apk`。要是点了没反应、或者提示下载失败，就换用上面那行「国内加速链接」，同一个包。
 2. **安装**：在手机的文件管理里找到这个 apk，点它安装。如果系统提示「未知来源应用」，允许这一次即可。
 3. **登录**：打开 App，输入**自己的学号、教务系统密码、图片验证码**，等课表同步完成。以后打开就直接是课表。
 
@@ -74,6 +76,16 @@
 ---
 
 ## 常见问题（先看这里）
+
+### 点了下载没反应，或者提示下载失败？
+
+大概率不是你手机的事。GitHub 的文件下载服务器（raw.githubusercontent.com）在国内有些地方连不上——网页能打开，一点下载就没动静或者报错。
+
+换个通道就好：点上面那行「国内加速链接」，那是同一个安装包（大小和校验值都一样），走 jsDelivr 的 CDN：
+
+`https://cdn.jsdelivr.net/gh/chicken003/zqmc-kebiao@main/zqmc-kebiao-3.0.1.apk`
+
+还有一种最常见：在微信或 QQ 里点开链接，内置浏览器会把 apk 拦下来。点右上角「…」→「在浏览器打开」，再下载就正常了。iPhone 打不开是因为这是安卓包，苹果装不了。
 
 ### 登录失败，一直说密码不对怎么办？
 
@@ -372,6 +384,7 @@ keyPassword=******
 | [提交 Bug](https://github.com/chicken003/zqmc-kebiao/issues/new?template=bug_report.yml) | 按模板填版本、机型、复现步骤和脱敏截图 |
 | [功能建议](https://github.com/chicken003/zqmc-kebiao/issues/new?template=feature_request.yml) | 说清楚遇到什么场景、为什么需要 |
 | [下载 APK](https://github.com/chicken003/zqmc-kebiao/raw/main/zqmc-kebiao-3.0.1.apk) | 直接下安装包（992 KB，安卓 7.0 以上） |
+| [国内加速下载](https://cdn.jsdelivr.net/gh/chicken003/zqmc-kebiao@main/zqmc-kebiao-3.0.1.apk) | GitHub 打不开时的备用通道，同一个安装包（992 KB） |
 | [查看更新记录](https://github.com/chicken003/zqmc-kebiao/releases/latest) | 各版本改了什么、附源码包 |
 
 提问题时请不要公开姓名、学号、密码、Cookie、验证码里的会话信息或完整个人信息页。截图先打码，日志只留跟问题直接相关的部分。
